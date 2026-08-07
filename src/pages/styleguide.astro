@@ -1,0 +1,347 @@
+---
+import Base from "../layouts/Base.astro";
+
+const colorTokens = [
+  "--ink",
+  "--cream",
+  "--accent",
+  "--ink-05",
+  "--ink-10",
+  "--ink-15",
+  "--ink-20",
+  "--ink-30",
+  "--ink-40",
+  "--ink-50",
+  "--ink-60",
+  "--ink-70",
+  "--ink-80",
+  "--ink-90",
+  "--cream-05",
+  "--cream-10",
+  "--cream-20",
+  "--cream-40",
+  "--cream-60",
+  "--cream-80",
+  "--accent-10",
+  "--accent-20",
+  "--accent-40",
+  "--accent-60",
+  "--accent-80",
+];
+
+const typeScale = [
+  ["--fs-hero", "Hero display"],
+  ["--fs-display-xl", "Display XL"],
+  ["--fs-display-lg", "Display LG"],
+  ["--fs-display-md", "Display MD"],
+  ["--fs-display-sm", "Display SM"],
+  ["--fs-body-xl", "Body XL"],
+  ["--fs-body-lg", "Body LG"],
+  ["--fs-body-md", "Body MD"],
+  ["--fs-body-sm", "Body SM"],
+  ["--fs-caption", "Caption"],
+  ["--fs-mono", "Mono"],
+];
+
+const spacingScale = [
+  "--space-1",
+  "--space-2",
+  "--space-3",
+  "--space-4",
+  "--space-5",
+  "--space-6",
+  "--space-7",
+  "--space-8",
+  "--space-9",
+  "--space-10",
+  "--space-11",
+  "--space-12",
+];
+
+const easings = [
+  "--ease-out-expo",
+  "--ease-out-power3",
+  "--ease-in-out-power3",
+  "--ease-back",
+  "--ease-linear",
+];
+
+const durations = [
+  "--duration-instant",
+  "--duration-fast",
+  "--duration-base",
+  "--duration-slow",
+  "--duration-slower",
+  "--duration-slowest",
+];
+
+const zLayers = [
+  "--z-base",
+  "--z-grain",
+  "--z-content",
+  "--z-sticky",
+  "--z-header",
+  "--z-cursor",
+  "--z-overlay",
+  "--z-modal",
+  "--z-toast",
+];
+
+const radii = ["--radius-sm", "--radius-md", "--radius-lg", "--radius-pill"];
+const maxWidths = ["--max-width-content", "--max-width-wide", "--max-width-full"];
+---
+
+<Base title="Style Guide" description="Design token and text style reference for the design system.">
+  <div class="sg">
+    <header class="sg-intro">
+      <h1>Style Guide</h1>
+      <p>
+        Every token and text style in the design system, rendered live. Tasks 3–7 verify against
+        this page that they are consuming tokens rather than hardcoding values.
+      </p>
+    </header>
+
+    <section aria-labelledby="sg-color-h">
+      <h2 id="sg-color-h">Color</h2>
+      <ul class="sg-swatches">
+        {
+          colorTokens.map((token) => (
+            <li>
+              <span class="sg-swatch" style={`background: var(${token})`} />
+              <code>{token}</code>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="sg-type-h">
+      <h2 id="sg-type-h">Type scale</h2>
+      <div class="sg-type-list">
+        {
+          typeScale.map(([token, label]) => (
+            <p style={`font-size: var(${token}); font-family: var(--font-display);`}>
+              {label} <code>{token}</code>
+            </p>
+          ))
+        }
+      </div>
+
+      <h3>Families</h3>
+      <p style="font-family: var(--font-display); font-size: var(--fs-display-sm);">
+        Clash Display — <code>--font-display</code>
+      </p>
+      <p style="font-family: var(--font-text); font-size: var(--fs-body-lg);">
+        Satoshi — <code>--font-text</code> — The quick brown fox jumps over the lazy dog.
+      </p>
+      <p style="font-family: var(--font-mono); font-size: var(--fs-mono);">
+        JetBrains Mono — <code>--font-mono</code> — const phase = evolve(state);
+      </p>
+
+      <h3>Weights (Satoshi)</h3>
+      <p style="font-family: var(--font-text); font-weight: var(--fw-light);">Light 300 — <code>--fw-light</code></p>
+      <p style="font-family: var(--font-text); font-weight: var(--fw-regular);">Regular 400 — <code>--fw-regular</code></p>
+      <p style="font-family: var(--font-text); font-weight: var(--fw-medium);">Medium 500 — <code>--fw-medium</code></p>
+      <p style="font-family: var(--font-text); font-weight: var(--fw-semibold);">Semibold 600 — <code>--fw-semibold</code></p>
+      <p style="font-family: var(--font-text); font-weight: var(--fw-bold);">Bold 700 — <code>--fw-bold</code></p>
+    </section>
+
+    <section aria-labelledby="sg-space-h">
+      <h2 id="sg-space-h">Spacing scale</h2>
+      <ul class="sg-spacing-list">
+        {
+          spacingScale.map((token) => (
+            <li>
+              <span class="sg-spacing-bar" style={`width: var(${token})`} />
+              <code>{token}</code>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="sg-motion-h">
+      <h2 id="sg-motion-h">Motion tokens</h2>
+      <h3>Easing</h3>
+      <ul class="sg-motion-list">
+        {
+          easings.map((token) => (
+            <li>
+              <code>{token}</code>
+              <div class="sg-ease-track">
+                <span class="sg-ease-dot" style={`animation-timing-function: var(${token})`} />
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <h3>Duration</h3>
+      <ul>
+        {durations.map((token) => <li><code>{token}</code></li>)}
+      </ul>
+    </section>
+
+    <section aria-labelledby="sg-layer-h">
+      <h2 id="sg-layer-h">Z-index / layer scale</h2>
+      <ul>
+        {zLayers.map((token) => <li><code>{token}</code></li>)}
+      </ul>
+    </section>
+
+    <section aria-labelledby="sg-border-h">
+      <h2 id="sg-border-h">Border radius &amp; max-widths</h2>
+      <ul class="sg-radius-list">
+        {
+          radii.map((token) => (
+            <li>
+              <span class="sg-radius-box" style={`border-radius: var(${token})`} />
+              <code>{token}</code>
+            </li>
+          ))
+        }
+      </ul>
+      <ul>
+        {maxWidths.map((token) => <li><code>{token}</code></li>)}
+      </ul>
+    </section>
+
+    <section aria-labelledby="sg-interactive-h">
+      <h2 id="sg-interactive-h">Interactive states</h2>
+      <p>
+        <a href="#sg-interactive-h">Link hover/focus sample</a> — try keyboard tab focus.
+      </p>
+      <button type="button">Button focus sample</button>
+      <p>Selected text sample: <span>select this text to see the selection color tokens</span></p>
+    </section>
+
+    <section aria-labelledby="sg-contrast-h">
+      <h2 id="sg-contrast-h">Measured contrast (WCAG AA)</h2>
+      <ul>
+        <li><code>--ink</code> on <code>--cream</code>: 13.68:1 (passes AA and AAA)</li>
+        <li><code>--accent</code> on <code>--cream</code>: 6.03:1 (passes AA for normal text, 4.5:1 required)</li>
+      </ul>
+    </section>
+  </div>
+
+  <style>
+    .sg {
+      max-width: var(--max-width-wide);
+      margin-inline: auto;
+      padding: var(--space-section) var(--space-gutter);
+      display: grid;
+      gap: var(--space-9);
+    }
+
+    .sg-intro p {
+      max-width: var(--max-width-content);
+      color: var(--color-muted);
+      margin-top: var(--space-3);
+    }
+
+    h2 {
+      border-bottom: var(--border-width) solid var(--color-border);
+      padding-bottom: var(--space-2);
+      margin-bottom: var(--space-5);
+    }
+
+    h3 {
+      margin-top: var(--space-6);
+      margin-bottom: var(--space-3);
+    }
+
+    .sg-swatches {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+      gap: var(--space-4);
+    }
+
+    .sg-swatch {
+      display: block;
+      height: 4rem;
+      border-radius: var(--radius-md);
+      border: var(--border-width) solid var(--color-border);
+      margin-bottom: var(--space-2);
+    }
+
+    .sg-type-list p {
+      margin-bottom: var(--space-2);
+    }
+
+    .sg-spacing-list li {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-2);
+    }
+
+    .sg-spacing-bar {
+      display: block;
+      height: var(--space-3);
+      background: var(--accent);
+      border-radius: var(--radius-sm);
+    }
+
+    .sg-motion-list li {
+      display: grid;
+      grid-template-columns: 12rem 1fr;
+      align-items: center;
+      gap: var(--space-4);
+      margin-bottom: var(--space-3);
+    }
+
+    .sg-ease-track {
+      position: relative;
+      height: var(--space-5);
+      background: var(--ink-05);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .sg-ease-dot {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: var(--space-4);
+      height: var(--space-4);
+      margin-top: calc(var(--space-4) / -2);
+      background: var(--accent);
+      border-radius: var(--radius-pill);
+      animation: sg-slide 2s infinite alternate;
+    }
+
+    @keyframes sg-slide {
+      from {
+        left: 0;
+      }
+      to {
+        left: calc(100% - var(--space-4));
+      }
+    }
+
+    .sg-radius-list {
+      display: flex;
+      gap: var(--space-5);
+      margin-bottom: var(--space-5);
+    }
+
+    .sg-radius-list li {
+      text-align: center;
+    }
+
+    .sg-radius-box {
+      display: block;
+      width: 4rem;
+      height: 4rem;
+      background: var(--ink-10);
+      border: var(--border-width) solid var(--color-border-strong);
+      margin-bottom: var(--space-2);
+    }
+
+    button[type="button"] {
+      padding: var(--space-2) var(--space-4);
+      border: var(--border-width) solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      margin-block: var(--space-3);
+    }
+  </style>
+</Base>

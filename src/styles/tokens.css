@@ -1,0 +1,152 @@
+/**
+ * Design tokens — single source of truth for color, type, spacing, motion.
+ * Global Constraint 1: exactly --ink, --cream, plus ONE accent token (--accent).
+ * No other hardcoded color may appear anywhere else in the codebase — every
+ * later task must consume tokens from here (verified visually on /styleguide).
+ */
+
+:root {
+  /* ---------------------------------------------------------------------
+   * Color — duotone core + derived alphas
+   * ------------------------------------------------------------------- */
+  --ink: #292919;
+  --cream: #f7f7ee;
+  --accent: #55624a; /* muted oxidized patina green — measured 6.03:1 on --cream */
+
+  --ink-rgb: 41, 41, 25;
+  --cream-rgb: 247, 247, 238;
+  --accent-rgb: 85, 98, 74;
+
+  --ink-05: rgba(var(--ink-rgb), 0.05);
+  --ink-10: rgba(var(--ink-rgb), 0.1);
+  --ink-15: rgba(var(--ink-rgb), 0.15);
+  --ink-20: rgba(var(--ink-rgb), 0.2);
+  --ink-30: rgba(var(--ink-rgb), 0.3);
+  --ink-40: rgba(var(--ink-rgb), 0.4);
+  --ink-50: rgba(var(--ink-rgb), 0.5);
+  --ink-60: rgba(var(--ink-rgb), 0.6);
+  --ink-70: rgba(var(--ink-rgb), 0.7);
+  --ink-80: rgba(var(--ink-rgb), 0.8);
+  --ink-90: rgba(var(--ink-rgb), 0.9);
+
+  --cream-05: rgba(var(--cream-rgb), 0.05);
+  --cream-10: rgba(var(--cream-rgb), 0.1);
+  --cream-20: rgba(var(--cream-rgb), 0.2);
+  --cream-40: rgba(var(--cream-rgb), 0.4);
+  --cream-60: rgba(var(--cream-rgb), 0.6);
+  --cream-80: rgba(var(--cream-rgb), 0.8);
+
+  --accent-10: rgba(var(--accent-rgb), 0.1);
+  --accent-20: rgba(var(--accent-rgb), 0.2);
+  --accent-40: rgba(var(--accent-rgb), 0.4);
+  --accent-60: rgba(var(--accent-rgb), 0.6);
+  --accent-80: rgba(var(--accent-rgb), 0.8);
+
+  /* Semantic aliases — always resolve to the tokens above */
+  --color-bg: var(--cream);
+  --color-fg: var(--ink);
+  --color-border: var(--ink-15);
+  --color-border-strong: var(--ink-30);
+  --color-muted: var(--ink-60);
+  --color-link: var(--accent);
+  --color-selection-bg: var(--ink);
+  --color-selection-fg: var(--cream);
+  --color-focus-ring: var(--accent);
+
+  /* ---------------------------------------------------------------------
+   * Type — families (see fonts.css for @font-face)
+   * ------------------------------------------------------------------- */
+  --font-display: "Clash Display", "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-text: "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Fluid type scale — clamp(min, preferred-vw, max). Hero display: 15–22vw. */
+  --fs-hero: clamp(3.5rem, 15vw, 13.75rem);
+  --fs-display-xl: clamp(2.75rem, 9vw, 7rem);
+  --fs-display-lg: clamp(2.25rem, 6vw, 4.5rem);
+  --fs-display-md: clamp(1.75rem, 4vw, 3rem);
+  --fs-display-sm: clamp(1.375rem, 2.6vw, 2rem);
+  --fs-body-xl: clamp(1.25rem, 1.4vw + 0.9rem, 1.5rem);
+  --fs-body-lg: clamp(1.125rem, 0.8vw + 0.95rem, 1.25rem);
+  --fs-body-md: 1rem;
+  --fs-body-sm: 0.875rem;
+  --fs-caption: 0.75rem;
+  --fs-mono: 0.9375rem;
+
+  --lh-tight: 1.05;
+  --lh-snug: 1.2;
+  --lh-normal: 1.5;
+  --lh-relaxed: 1.7;
+
+  --ls-tight: -0.03em;
+  --ls-normal: 0;
+  --ls-wide: 0.04em;
+  --ls-widest: 0.16em;
+
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* ---------------------------------------------------------------------
+   * Spacing — 4px base scale
+   * ------------------------------------------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+  --space-11: 12rem;
+  --space-12: 16rem;
+
+  /* Fluid section rhythm */
+  --space-section: clamp(4rem, 10vw, 10rem);
+  --space-gutter: clamp(1.25rem, 5vw, 4rem);
+
+  /* ---------------------------------------------------------------------
+   * Layout
+   * ------------------------------------------------------------------- */
+  --max-width-content: 44rem;
+  --max-width-wide: 72rem;
+  --max-width-full: 96rem;
+  --border-width: 1px;
+  --radius-sm: 2px;
+  --radius-md: 6px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* ---------------------------------------------------------------------
+   * Z-index / layer scale
+   * ------------------------------------------------------------------- */
+  --z-base: 0;
+  --z-grain: 5;
+  --z-content: 10;
+  --z-sticky: 20;
+  --z-header: 30;
+  --z-cursor: 40;
+  --z-overlay: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+
+  /* ---------------------------------------------------------------------
+   * Motion — easing + duration tokens (consumed by Task 3's motion core)
+   * ------------------------------------------------------------------- */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-power3: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-in-out-power3: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-linear: linear;
+
+  --duration-instant: 100ms;
+  --duration-fast: 200ms;
+  --duration-base: 400ms;
+  --duration-slow: 700ms;
+  --duration-slower: 1200ms;
+  --duration-slowest: 2000ms;
+}

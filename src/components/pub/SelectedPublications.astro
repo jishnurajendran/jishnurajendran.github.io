@@ -1,0 +1,28 @@
+---
+/**
+ * STUB — owned by Task 5 (publications + projects). Frozen prop signature
+ * per PLAN.md "Shared interface contracts". Task 6 imports this on the
+ * home page immediately; Task 5 replaces the body in place.
+ */
+interface Props {
+  limit?: number;
+  heading?: string;
+}
+
+const { limit = 3, heading = "Selected publications" } = Astro.props;
+---
+
+<section class="selected-pubs-stub" data-limit={limit}>
+  <h2>{heading}</h2>
+  <p class="selected-pubs-stub__note">Publications list pending Task 5.</p>
+</section>
+
+<style>
+  .selected-pubs-stub {
+    padding: var(--space-section) var(--space-gutter);
+  }
+
+  .selected-pubs-stub__note {
+    color: var(--color-muted);
+  }
+</style>

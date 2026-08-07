@@ -1,0 +1,42 @@
+---
+/**
+ * STUB — owned by Task 4 (hero + WebGL). Task 2 lands this only so that
+ * Task 6's index.astro has something to import against a frozen contract.
+ * Do not add motion or canvas logic here; Task 4 replaces this body in
+ * place without changing the Props signature below.
+ */
+interface Props {
+  name: string;
+  roles: string[];
+}
+
+const { name, roles } = Astro.props;
+---
+
+<section class="hero-stub">
+  <h1>{name}</h1>
+  <ul>
+    {roles.map((role) => <li>{role}</li>)}
+  </ul>
+</section>
+
+<style>
+  .hero-stub {
+    padding: var(--space-section) var(--space-gutter);
+  }
+
+  .hero-stub h1 {
+    font-family: var(--font-display);
+    font-size: var(--fs-hero);
+    line-height: var(--lh-tight);
+  }
+
+  .hero-stub ul {
+    margin-top: var(--space-4);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    color: var(--color-muted);
+    font-size: var(--fs-body-lg);
+  }
+</style>

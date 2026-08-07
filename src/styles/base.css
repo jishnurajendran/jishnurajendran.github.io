@@ -1,0 +1,135 @@
+/* Typography defaults, selection, focus-visible ring. Tokens only — no
+   hardcoded color/type values belong in this file or any other. */
+
+body {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-text);
+  font-size: var(--fs-body-md);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-normal);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-tight);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--fs-display-xl);
+}
+h2 {
+  font-size: var(--fs-display-lg);
+}
+h3 {
+  font-size: var(--fs-display-md);
+}
+h4 {
+  font-size: var(--fs-display-sm);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+small {
+  font-size: var(--fs-caption);
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+}
+
+a {
+  color: var(--color-link);
+  text-underline-offset: 0.2em;
+  transition: color var(--duration-fast) var(--ease-out-power3);
+}
+
+a:hover {
+  color: var(--color-fg);
+}
+
+hr {
+  border: none;
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+::selection {
+  background: var(--color-selection-bg);
+  color: var(--color-selection-fg);
+}
+
+/* Visible, high-contrast keyboard focus ring — never replaced by the
+   custom cursor (Global Constraint 8). */
+:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+/* Skip link: visually hidden until focused */
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: var(--z-toast);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-fg);
+  color: var(--cream);
+  font-family: var(--font-text);
+  font-weight: var(--fw-medium);
+  border-radius: var(--radius-sm);
+  transform: translateY(-150%);
+  transition: transform var(--duration-fast) var(--ease-out-power3);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* Grain overlay — decorative texture, must never intercept interaction
+   or print. */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-grain);
+  pointer-events: none;
+  opacity: 0.03;
+  mix-blend-mode: multiply;
+}
+
+@media print {
+  .grain-overlay,
+  .skip-link {
+    display: none !important;
+  }
+}
+
+/* Global Constraint 3: reduced motion produces a fully usable static site.
+   Task 3's motion core must also hard-gate on this query before mounting
+   any library, but this block is the CSS-level backstop. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  html {
+    scroll-behavior: auto !important;
+  }
+}

@@ -50,7 +50,8 @@ button {
 
 a {
   color: inherit;
-  text-decoration: none;
+  /* Intentionally no text-decoration reset here — links keep a persistent
+     non-color cue (underline). See base.css for the treatment. */
 }
 
 ul,

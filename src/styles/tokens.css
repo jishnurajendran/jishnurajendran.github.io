@@ -44,14 +44,33 @@
 
   /* Semantic aliases — always resolve to the tokens above */
   --color-bg: var(--cream);
+  --color-surface: var(--ink-05); /* cards/panels — one step off the page bg, e.g. Task 5 repo/project cards */
+  --color-overlay: var(--ink-80); /* scrim for section wipes / hero transitions (Task 4, Task 6) */
   --color-fg: var(--ink);
   --color-border: var(--ink-15);
   --color-border-strong: var(--ink-30);
-  --color-muted: var(--ink-60);
+  --color-muted: var(--ink-70); /* 5.34:1 on --cream — measured AA pass, see report */
   --color-link: var(--accent);
+  --color-link-hover: var(--ink);
   --color-selection-bg: var(--ink);
   --color-selection-fg: var(--cream);
   --color-focus-ring: var(--accent);
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 3px;
+
+  /* Syntax highlighting (Shiki) — Task 7 maps tokens to this ramp instead of
+   * inventing new colors. Ink at graded alphas for structure/punctuation,
+   * full ink for identifiers/plain text, and --accent reserved for the two
+   * highest-signal token classes (keywords, strings) so the accent stays
+   * "one accent" in spirit even inside code blocks. */
+  --code-bg: var(--ink-05);
+  --code-fg: var(--ink-90);
+  --code-comment: var(--ink-40);
+  --code-punctuation: var(--ink-60);
+  --code-keyword: var(--accent);
+  --code-string: var(--accent-80);
+  --code-function: var(--ink-90);
+  --code-number: var(--ink-70);
 
   /* ---------------------------------------------------------------------
    * Type — families (see fonts.css for @font-face)
@@ -60,8 +79,11 @@
   --font-text: "Satoshi", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  /* Fluid type scale — clamp(min, preferred-vw, max). Hero display: 15–22vw. */
-  --fs-hero: clamp(3.5rem, 15vw, 13.75rem);
+  /* Fluid type scale — clamp(min, preferred, max). Hero display traverses
+   * 22vw at the narrow end down to 15vw at the wide end (375px→1440px
+   * reference pair): preferred = 12.5vw + 2.25rem. At 375px that resolves
+   * to ~5.18rem (~22.1vw); at 1440px it resolves to exactly 13.5rem (15vw). */
+  --fs-hero: clamp(5rem, 12.5vw + 2.25rem, 13.5rem);
   --fs-display-xl: clamp(2.75rem, 9vw, 7rem);
   --fs-display-lg: clamp(2.25rem, 6vw, 4.5rem);
   --fs-display-md: clamp(1.75rem, 4vw, 3rem);

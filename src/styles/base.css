@@ -50,14 +50,22 @@ samp {
   font-size: var(--fs-mono);
 }
 
+/* Links are distinguished by more than color (WCAG 1.4.1): a persistent
+   underline at all times, not just on hover/focus. */
 a {
   color: var(--color-link);
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: max(1px, 0.05em);
   text-underline-offset: 0.2em;
-  transition: color var(--duration-fast) var(--ease-out-power3);
+  transition:
+    color var(--duration-fast) var(--ease-out-power3),
+    text-decoration-color var(--duration-fast) var(--ease-out-power3);
 }
 
-a:hover {
-  color: var(--color-fg);
+a:hover,
+a:focus-visible {
+  color: var(--color-link-hover);
 }
 
 hr {
@@ -73,8 +81,8 @@ hr {
 /* Visible, high-contrast keyboard focus ring — never replaced by the
    custom cursor (Global Constraint 8). */
 :focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 3px;
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
   border-radius: var(--radius-sm);
 }
 

@@ -106,6 +106,13 @@ const socialLinks = [
       type="font/woff2"
       crossorigin
     />
+    <link
+      rel="preload"
+      href="/fonts/jetbrains-mono/JetBrainsMono-Regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
 
     <link rel="icon" type="image/jpeg" href="/prof_pic.jpg" />
 
@@ -180,6 +187,8 @@ const socialLinks = [
       }
 
       main {
+        position: relative;
+        z-index: var(--z-content);
         min-height: 60vh;
       }
 

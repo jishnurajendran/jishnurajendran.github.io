@@ -5,6 +5,8 @@ const colorTokens = [
   "--ink",
   "--cream",
   "--accent",
+  "--color-surface",
+  "--color-overlay",
   "--ink-05",
   "--ink-10",
   "--ink-15",
@@ -219,6 +221,23 @@ const maxWidths = ["--max-width-content", "--max-width-wide", "--max-width-full"
       <ul>
         <li><code>--ink</code> on <code>--cream</code>: 13.68:1 (passes AA and AAA)</li>
         <li><code>--accent</code> on <code>--cream</code>: 6.03:1 (passes AA for normal text, 4.5:1 required)</li>
+        <li><code>--color-muted</code> (<code>--ink-70</code>) on <code>--cream</code>: 5.34:1 (passes AA for normal text)</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="sg-code-h">
+      <h2 id="sg-code-h">Syntax highlighting ramp (Shiki, Task 7)</h2>
+      <pre class="sg-code">
+<code><span class="sg-code-comment">// comment</span>
+<span class="sg-code-keyword">const</span> phase <span class="sg-code-punct">=</span> <span class="sg-code-fn">evolve</span><span class="sg-code-punct">(</span><span class="sg-code-string">"state"</span><span class="sg-code-punct">,</span> <span class="sg-code-number">42</span><span class="sg-code-punct">);</span></code></pre>
+      <ul>
+        <li><code>--code-bg</code> / <code>--code-fg</code> — code block background and default text</li>
+        <li><code>--code-comment</code> (<code>--ink-40</code>) — comments</li>
+        <li><code>--code-punctuation</code> (<code>--ink-60</code>) — punctuation/operators</li>
+        <li><code>--code-keyword</code> (<code>--accent</code>) — keywords</li>
+        <li><code>--code-string</code> (<code>--accent-80</code>) — strings</li>
+        <li><code>--code-function</code> (<code>--ink-90</code>) — function/identifier names</li>
+        <li><code>--code-number</code> (<code>--ink-70</code>) — numeric literals</li>
       </ul>
     </section>
   </div>
@@ -342,6 +361,35 @@ const maxWidths = ["--max-width-content", "--max-width-wide", "--max-width-full"
       border: var(--border-width) solid var(--color-border-strong);
       border-radius: var(--radius-sm);
       margin-block: var(--space-3);
+    }
+
+    .sg-code {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      font-family: var(--font-mono);
+      font-size: var(--fs-mono);
+      overflow-x: auto;
+    }
+
+    .sg-code-comment {
+      color: var(--code-comment);
+    }
+    .sg-code-punct {
+      color: var(--code-punctuation);
+    }
+    .sg-code-keyword {
+      color: var(--code-keyword);
+    }
+    .sg-code-string {
+      color: var(--code-string);
+    }
+    .sg-code-fn {
+      color: var(--code-function);
+    }
+    .sg-code-number {
+      color: var(--code-number);
     }
   </style>
 </Base>

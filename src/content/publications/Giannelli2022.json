@@ -1,0 +1,23 @@
+{
+  "title": "Optimized state transfer in systems of ultrastrongly coupled matter and radiation",
+  "authors": [
+    "Giannelli, Luigi",
+    "Rajendran, Jishnu",
+    "Macrì, Nicola",
+    "Benenti, Giuliano",
+    "Montangero, Simone",
+    "Paladino, Elisabetta",
+    "Falci, Giuseppe"
+  ],
+  "venue": "Il Nuovo Cimento C 45-6, 171 (2022)",
+  "year": 2022,
+  "month": "mar",
+  "volume": "45",
+  "pages": "1-4",
+  "doi": "10.1393/ncc/i2022-22171-y",
+  "arxiv": "2203.03364",
+  "abstract": "Ultrastrong coupling may allow faster operations for the development of quantum technologies at the expenses of increased sensitivity to new kind of intrinsic errors. We study state transfer in superconducting circuit QED architectures in the ultrastrong coupling regime. Using optimal control methods we find a protocol resilient to the main source of errors, coming from the interplay of the dynamical Casimir effect with cavity losses.",
+  "abbr": "Il Nuovo Cimento",
+  "selected": true,
+  "url": "arxiv.org/pdf/2203.03364"
+}

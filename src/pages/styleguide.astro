@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import Cursor from "../components/Cursor.astro";
 
 const colorTokens = [
   "--ink",
@@ -240,7 +241,72 @@ const maxWidths = ["--max-width-content", "--max-width-wide", "--max-width-full"
         <li><code>--code-number</code> (<code>--ink-70</code>) — numeric literals</li>
       </ul>
     </section>
+
+    <section aria-labelledby="sg-motion-demo-h">
+      <h2 id="sg-motion-demo-h">Motion core (Task 3 API demo)</h2>
+      <p>
+        Exercises every utility in <code>src/scripts/motion/**</code>. Scroll to trigger the
+        reveals below; move the mouse over the magnetic button; the split heading's accessible
+        name should still read as the plain sentence in a screen reader / the accessibility tree.
+        With OS "reduce motion" enabled, everything below is visible immediately, unanimated.
+      </p>
+
+      <h3>data-reveal="fade" / "rise" / "mask"</h3>
+      <div class="sg-reveal-row">
+        <div class="sg-reveal-box" data-reveal="fade">fade</div>
+        <div class="sg-reveal-box" data-reveal="rise">rise</div>
+        <figure class="sg-reveal-box sg-reveal-mask" data-reveal="mask">mask</figure>
+      </div>
+
+      <h3>data-reveal-stagger (container + children)</h3>
+      <ul class="sg-reveal-row" data-reveal-stagger="0.08">
+        <li class="sg-reveal-box" data-reveal="rise">1</li>
+        <li class="sg-reveal-box" data-reveal="rise">2</li>
+        <li class="sg-reveal-box" data-reveal="rise">3</li>
+        <li class="sg-reveal-box" data-reveal="rise">4</li>
+      </ul>
+
+      <h3>data-reveal-replay (animates out on scroll back up, replays)</h3>
+      <div class="sg-reveal-box" data-reveal="rise" data-reveal-replay>replay me</div>
+
+      <h3>split.ts — accessible character split</h3>
+      <h4 id="sg-split-demo" class="sg-split-heading">Quantum artifacts, split into characters</h4>
+
+      <h3>magnetic.ts — data-magnetic</h3>
+      <button type="button" class="sg-magnetic-demo" data-magnetic>Hover me</button>
+
+      <h3>Cursor.astro</h3>
+      <p>
+        The lerped cursor follower is mounted on this page. It hides on touch/coarse pointers and
+        under reduced motion, and never replaces the native <code>:focus-visible</code> ring —
+        tab to the button above to confirm the outline still appears.
+      </p>
+    </section>
   </div>
+
+  <Cursor />
+
+  <script>
+    import { gsap } from "gsap";
+    import { initMotion } from "../scripts/motion/motion";
+    import { splitText } from "../scripts/motion/split";
+
+    initMotion();
+
+    const heading = document.getElementById("sg-split-demo");
+    if (heading) {
+      const split = splitText(heading, { type: "chars" });
+      // Demo-only: fade chars in on load so the split is visible without
+      // requiring gsap ScrollTrigger wiring for this single element.
+      gsap.from(split.chars, {
+        opacity: 0,
+        y: 12,
+        duration: 0.4,
+        stagger: 0.02,
+        ease: "power2.out",
+      });
+    }
+  </script>
 
   <style>
     .sg {
@@ -390,6 +456,47 @@ const maxWidths = ["--max-width-content", "--max-width-wide", "--max-width-full"
     }
     .sg-code-number {
       color: var(--code-number);
+    }
+
+    .sg-reveal-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+      list-style: none;
+      margin-block: var(--space-4);
+    }
+
+    .sg-reveal-box {
+      display: grid;
+      place-items: center;
+      width: 6rem;
+      height: 6rem;
+      background: var(--color-surface);
+      border: var(--border-width) solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-family: var(--font-mono);
+      font-size: var(--fs-body-sm);
+    }
+
+    .sg-reveal-mask {
+      overflow: hidden;
+      margin: 0;
+      background: var(--accent-20);
+    }
+
+    .sg-split-heading {
+      font-family: var(--font-display);
+      font-size: var(--fs-display-sm);
+      margin-block: var(--space-3);
+    }
+
+    .sg-magnetic-demo {
+      padding: var(--space-4) var(--space-7);
+      border: var(--border-width) solid var(--color-border-strong);
+      border-radius: var(--radius-pill);
+      background: var(--color-fg);
+      color: var(--color-bg);
+      font-size: var(--fs-body-md);
     }
   </style>
 </Base>

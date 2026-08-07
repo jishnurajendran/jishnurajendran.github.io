@@ -1,0 +1,219 @@
+---
+/**
+ * Cursor.astro — lerped custom cursor follower.
+ *
+ * Drop this once in Base.astro or a page layout:
+ *   <Cursor />
+ *
+ * States (set by adding a data attribute to the ring element, driven by JS
+ * below via delegated pointerover, no per-element JS wiring needed):
+ *   default — small dot
+ *   link    — enlarges over <a>, <button>, [data-magnetic], [role="button"]
+ *   drag    — over [data-cursor="drag"] (e.g. draggable galleries)
+ *   view    — over [data-cursor="view"] (e.g. project/publication cards
+ *             that want a "view" affordance)
+ *
+ * Hidden entirely on touch/coarse pointers (`(pointer: coarse)`) — real
+ * touch has no cursor to augment.
+ *
+ * CONSTRAINT 8: this is a purely decorative overlay. It never receives
+ * focus, never intercepts clicks (pointer-events: none throughout), and
+ * the native `:focus-visible` ring from base.css is untouched — keyboard
+ * users get the real outline regardless of whether this component mounts.
+ * Reduced-motion / no-JS visitors simply never see this element move — the
+ * script below independently no-ops in that case (`display:none` stays in
+ * force, `cursor:none` is never applied to `<html>`), so the default OS
+ * cursor remains visible throughout. Shares GSAP's ticker (not its own
+ * requestAnimationFrame) so the whole site still runs exactly one raf loop
+ * (Constraint 5) even though this component is not driven by motion.ts.
+ */
+---
+
+<div class="cursor" id="cursor" aria-hidden="true">
+  <div class="cursor__dot"></div>
+  <div class="cursor__ring"></div>
+</div>
+
+<style>
+  .cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--z-cursor);
+    pointer-events: none;
+    /* Hidden until JS confirms fine pointer + motion enabled. */
+    display: none;
+  }
+
+  .cursor.is-active {
+    display: block;
+  }
+
+  .cursor__dot,
+  .cursor__ring {
+    position: fixed;
+    top: 0;
+    left: 0;
+    border-radius: var(--radius-pill);
+    transform: translate(-50%, -50%);
+    will-change: transform;
+  }
+
+  .cursor__dot {
+    width: 6px;
+    height: 6px;
+    background: var(--color-fg);
+  }
+
+  .cursor__ring {
+    width: 32px;
+    height: 32px;
+    border: var(--border-width) solid var(--color-border-strong);
+    transition:
+      width var(--duration-fast) var(--ease-out-expo),
+      height var(--duration-fast) var(--ease-out-expo),
+      border-color var(--duration-fast) var(--ease-out-expo),
+      background-color var(--duration-fast) var(--ease-out-expo);
+  }
+
+  .cursor[data-state="link"] .cursor__ring {
+    width: 56px;
+    height: 56px;
+    background: var(--ink-10);
+    border-color: transparent;
+  }
+
+  .cursor[data-state="drag"] .cursor__ring {
+    width: 72px;
+    height: 72px;
+    background: var(--accent-20);
+    border-color: transparent;
+  }
+
+  .cursor[data-state="view"] .cursor__ring {
+    width: 64px;
+    height: 64px;
+    background: var(--color-fg);
+    opacity: 0.9;
+  }
+
+  /* Never mount on coarse/touch pointers. */
+  @media (pointer: coarse) {
+    .cursor {
+      display: none !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor {
+      display: none !important;
+    }
+  }
+</style>
+
+<style is:global>
+  /* Only hides the OS arrow while the custom cursor is confirmed active
+   * (fine pointer, motion enabled) — toggled via JS on <html>, never via a
+   * blanket CSS rule, so nothing suppresses the OS cursor before JS runs
+   * or if JS fails. */
+  html.has-custom-cursor {
+    cursor: none;
+  }
+</style>
+
+<script>
+  // Self-contained: checks reduced-motion / coarse-pointer itself so this
+  // component is safe even if someone forgets to gate it from outside.
+  // motion.ts's initMotion() does not need to (and does not) call into this
+  // file — Cursor.astro owns its own lifecycle entirely.
+  import { gsap } from "gsap";
+
+  (function () {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const coarsePointer = window.matchMedia("(pointer: coarse)");
+
+    const cursor = document.getElementById("cursor");
+    if (!cursor) return;
+
+    let ticking = false;
+    let mouseX = 0;
+    let mouseY = 0;
+    let dotX = 0;
+    let dotY = 0;
+    let ringX = 0;
+    let ringY = 0;
+    const dot = cursor.querySelector<HTMLElement>(".cursor__dot");
+    const ring = cursor.querySelector<HTMLElement>(".cursor__ring");
+
+    function loop() {
+      dotX += (mouseX - dotX) * 0.9;
+      dotY += (mouseY - dotY) * 0.9;
+      ringX += (mouseX - ringX) * 0.18;
+      ringY += (mouseY - ringY) * 0.18;
+
+      // Re-append the CSS-driven centering offset — the rAF loop owns the
+      // whole `transform`, so translate(-50%, -50%) must be reasserted here.
+      if (dot) dot.style.transform = `translate(${dotX}px, ${dotY}px) translate(-50%, -50%)`;
+      if (ring) ring.style.transform = `translate(${ringX}px, ${ringY}px) translate(-50%, -50%)`;
+    }
+
+    function onPointerMove(e: PointerEvent) {
+      if (e.pointerType !== "mouse") return;
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    }
+
+    function stateFor(target: Element | null): string | null {
+      if (!target) return null;
+      const el = target.closest(
+        '[data-cursor="drag"], [data-cursor="view"], a, button, [data-magnetic], [role="button"]'
+      );
+      if (!el) return null;
+      const explicit = el.getAttribute("data-cursor");
+      if (explicit === "drag" || explicit === "view") return explicit;
+      return "link";
+    }
+
+    function onPointerOver(e: PointerEvent) {
+      if (e.pointerType !== "mouse") return;
+      const state = stateFor(e.target as Element);
+      if (state) cursor!.setAttribute("data-state", state);
+      else cursor!.removeAttribute("data-state");
+    }
+
+    function start() {
+      if (prefersReduced.matches || coarsePointer.matches) {
+        stop();
+        return;
+      }
+      cursor!.classList.add("is-active");
+      document.documentElement.classList.add("has-custom-cursor");
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      window.addEventListener("pointerover", onPointerOver, { passive: true });
+      if (!ticking) {
+        // Shared with reveal.ts/lenis.ts: GSAP's own ticker, not a private
+        // requestAnimationFrame, so the site keeps exactly one raf loop.
+        gsap.ticker.add(loop);
+        ticking = true;
+      }
+    }
+
+    function stop() {
+      cursor!.classList.remove("is-active");
+      document.documentElement.classList.remove("has-custom-cursor");
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerover", onPointerOver);
+      if (ticking) {
+        gsap.ticker.remove(loop);
+        ticking = false;
+      }
+    }
+
+    start();
+
+    // Handle OS-level toggles / pointer-type changes mid-session (cheap:
+    // just re-evaluate the two matchMedia queries).
+    prefersReduced.addEventListener("change", () => (prefersReduced.matches ? stop() : start()));
+    coarsePointer.addEventListener("change", () => (coarsePointer.matches ? stop() : start()));
+  })();
+</script>

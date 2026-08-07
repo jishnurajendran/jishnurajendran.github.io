@@ -89,6 +89,21 @@ type Variant = "fade" | "rise" | "mask";
 let registered = new WeakSet<Element>();
 const contexts: gsap.Context[] = [];
 
+/**
+ * Shared reduced-motion check used by every scroll-linked primitive below
+ * (onScrollProgress, createPin, createSectionWipe). motion.ts's hard gate
+ * only skips ITS OWN initializers (Lenis/reveal/magnetic) — ScrollTrigger
+ * itself is not disabled by the OS preference, so any primitive that
+ * creates a ScrollTrigger directly must self-gate or a caller who invokes
+ * it outside initMotion()'s control gets live scroll-linked animation (and,
+ * worse, a pre-set covering/pinned/obscured state) regardless of the
+ * visitor's preference. See each primitive's own doc block for its exact
+ * reduced-motion contract.
+ */
+function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 function readNumber(el: Element, attr: string, fallback: number): number {
   const raw = el.getAttribute(attr);
   if (raw === null) return fallback;
@@ -343,12 +358,28 @@ export function cleanupReveal(): void {
  * blog post's article element is removed from the DOM on client-side nav).
  * This is a raw `scrub` ScrollTrigger, not tied into reveal.ts's `contexts`
  * array, precisely so per-element consumers own their own lifecycle.
+ *
+ * REDUCED MOTION (self-gated — callers need no branching):
+ *   No scrub ScrollTrigger is created. Instead `callback(1)` is invoked
+ *   ONCE, synchronously, before returning — i.e. consumers are told "fully
+ *   scrolled through" immediately. Chosen over "never invoke" because both
+ *   known consumers want a completed, static end-state under reduced
+ *   motion, matching Constraint 3's "set all elements to their end state":
+ *   Task 4's shader uniform should render its fully-evolved frame (not
+ *   frozen at the t=0 field), and Task 7's reading-progress bar should show
+ *   a full bar (not an empty one implying "you haven't started"), consistent
+ *   with how `data-reveal` elements snap straight to their visible end
+ *   state. `kill()` on the returned handle is a no-op (nothing was created).
  */
 export function onScrollProgress(
   el: Element,
   callback: (progress: number) => void,
   opts: { start?: string; end?: string } = {}
 ): { kill: () => void } {
+  if (prefersReducedMotion()) {
+    callback(1);
+    return { kill: () => {} };
+  }
   const st = ScrollTrigger.create({
     trigger: el,
     start: opts.start ?? "top bottom",
@@ -391,11 +422,21 @@ export function onScrollProgress(
  *
  * Not tracked in reveal.ts's shared `contexts` array — pins are typically
  * one per hero/section and owned by the component that creates them.
+ *
+ * REDUCED MOTION (self-gated — callers need no branching):
+ *   No ScrollTrigger is created and `el` is never pinned — content flows
+ *   normally in the document, exactly as if `createPin()` had never been
+ *   called. `scrollTrigger` is `null` on the returned handle; `kill()` is a
+ *   no-op. A reduced-motion visitor gets ordinary static layout, not a
+ *   section frozen mid-scroll or a leftover pin spacer with nothing to fill it.
  */
 export function createPin(
   el: Element,
   opts: { start?: string; end?: string; scrub?: boolean | number; pinSpacing?: boolean } = {}
-): { scrollTrigger: ScrollTrigger; kill: () => void } {
+): { scrollTrigger: ScrollTrigger | null; kill: () => void } {
+  if (prefersReducedMotion()) {
+    return { scrollTrigger: null, kill: () => {} };
+  }
   const st = ScrollTrigger.create({
     trigger: el,
     start: opts.start ?? "top top",
@@ -448,6 +489,16 @@ export function createPin(
  * in `onComplete` for the one-shot ("out"/once) case so it doesn't sit in
  * the accessibility tree or hit-test order. Returns `{ kill() }` to tear
  * down early (removes the ScrollTrigger and the plate immediately).
+ *
+ * REDUCED MOTION (self-gated — callers need no branching): this is the
+ * most dangerous of the three primitives to get wrong, because with the
+ * default `direction: "out"` the plate is set to fully covering (`scaleY:
+ * 1`) at CREATION time, before any scroll — a reduced-motion visitor would
+ * otherwise see `el`'s content sitting behind an opaque plate until a
+ * ScrollTrigger onEnter that native scrolling may or may not trigger
+ * promptly. So: no plate is ever created and no ScrollTrigger is created.
+ * `el`'s real content is left exactly as authored — fully visible,
+ * unobscured, unpinned. `kill()` on the returned handle is a no-op.
  */
 export function createSectionWipe(
   el: HTMLElement,
@@ -458,6 +509,9 @@ export function createSectionWipe(
     once?: boolean;
   } = {}
 ): { kill: () => void } {
+  if (prefersReducedMotion()) {
+    return { kill: () => {} };
+  }
   const colorVar =
     opts.color === "ink"
       ? "var(--ink)"

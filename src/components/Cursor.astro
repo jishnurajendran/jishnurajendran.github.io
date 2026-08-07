@@ -145,11 +145,27 @@
     const dot = cursor.querySelector<HTMLElement>(".cursor__dot");
     const ring = cursor.querySelector<HTMLElement>(".cursor__ring");
 
+    // Skip transform writes once both dot and ring have settled within
+    // 0.05px of the pointer — avoids writing to style.transform every tick
+    // while the pointer is idle (minor perf: cheap but free to fix).
+    const SETTLE_EPSILON = 0.05;
+
     function loop() {
-      dotX += (mouseX - dotX) * 0.9;
-      dotY += (mouseY - dotY) * 0.9;
-      ringX += (mouseX - ringX) * 0.18;
-      ringY += (mouseY - ringY) * 0.18;
+      const dotDx = mouseX - dotX;
+      const dotDy = mouseY - dotY;
+      const ringDx = mouseX - ringX;
+      const ringDy = mouseY - ringY;
+      const settled =
+        Math.abs(dotDx) < SETTLE_EPSILON &&
+        Math.abs(dotDy) < SETTLE_EPSILON &&
+        Math.abs(ringDx) < SETTLE_EPSILON &&
+        Math.abs(ringDy) < SETTLE_EPSILON;
+      if (settled) return;
+
+      dotX += dotDx * 0.9;
+      dotY += dotDy * 0.9;
+      ringX += ringDx * 0.18;
+      ringY += ringDy * 0.18;
 
       // Re-append the CSS-driven centering offset — the rAF loop owns the
       // whole `transform`, so translate(-50%, -50%) must be reasserted here.

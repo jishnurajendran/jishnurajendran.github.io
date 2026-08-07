@@ -272,8 +272,32 @@ const maxWidths = ["--max-width-content", "--max-width-wide", "--max-width-full"
       <h3>split.ts — accessible character split</h3>
       <h4 id="sg-split-demo" class="sg-split-heading">Quantum artifacts, split into characters</h4>
 
+      <h3>split.ts — nested-markup guard</h3>
+      <p>
+        This heading contains a link. <code>splitText()</code> detects the nested
+        <code>&lt;a&gt;</code>, refuses to split, and logs a <code>console.warn</code> instead of
+        mangling the link — open devtools to see the warning.
+      </p>
+      <h4 id="sg-split-nested-demo" class="sg-split-heading">
+        See the <a href="/">home page</a> for more
+      </h4>
+
       <h3>magnetic.ts — data-magnetic</h3>
       <button type="button" class="sg-magnetic-demo" data-magnetic>Hover me</button>
+
+      <h3>reveal.ts — onScrollProgress(el, callback)</h3>
+      <div id="sg-progress-track" class="sg-progress-track">
+        <div id="sg-progress-fill" class="sg-progress-fill"></div>
+      </div>
+      <p>Fill width is driven by this section's own scroll-through progress (0..1).</p>
+
+      <h3>reveal.ts — createPin(el)</h3>
+      <div id="sg-pin-spacer" class="sg-pin-spacer">
+        <div id="sg-pin-target" class="sg-pin-target">pinned while you scroll this track</div>
+      </div>
+
+      <h3>reveal.ts — createSectionWipe(el)</h3>
+      <div id="sg-wipe-demo" class="sg-wipe-demo">cream plate wipes away on scroll-into-view</div>
 
       <h3>Cursor.astro</h3>
       <p>
@@ -290,6 +314,7 @@ const maxWidths = ["--max-width-content", "--max-width-wide", "--max-width-full"
     import { gsap } from "gsap";
     import { initMotion } from "../scripts/motion/motion";
     import { splitText } from "../scripts/motion/split";
+    import { onScrollProgress, createPin, createSectionWipe } from "../scripts/motion/reveal";
 
     initMotion();
 
@@ -305,6 +330,31 @@ const maxWidths = ["--max-width-content", "--max-width-wide", "--max-width-full"
         stagger: 0.02,
         ease: "power2.out",
       });
+    }
+
+    // Nested-markup guard demo: this call is expected to warn and no-op.
+    const nestedHeading = document.getElementById("sg-split-nested-demo");
+    if (nestedHeading) splitText(nestedHeading, { type: "words" });
+
+    // onScrollProgress demo: drive a fill bar from this track's own transit.
+    const progressTrack = document.getElementById("sg-progress-track");
+    const progressFill = document.getElementById("sg-progress-fill");
+    if (progressTrack && progressFill) {
+      onScrollProgress(progressTrack, (p) => {
+        progressFill.style.transform = `scaleX(${p})`;
+      });
+    }
+
+    // createPin demo.
+    const pinTarget = document.getElementById("sg-pin-target");
+    if (pinTarget) {
+      createPin(pinTarget, { end: "+=100%" });
+    }
+
+    // createSectionWipe demo: cream plate wipes away on scroll-into-view.
+    const wipeDemo = document.getElementById("sg-wipe-demo");
+    if (wipeDemo) {
+      createSectionWipe(wipeDemo, { color: "cream", direction: "out" });
     }
   </script>
 
@@ -497,6 +547,55 @@ const maxWidths = ["--max-width-content", "--max-width-wide", "--max-width-full"
       background: var(--color-fg);
       color: var(--color-bg);
       font-size: var(--fs-body-md);
+    }
+
+    .sg-progress-track {
+      position: relative;
+      height: var(--space-9);
+      background: var(--ink-05);
+      border: var(--border-width) solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-block: var(--space-4);
+    }
+
+    .sg-progress-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      transform-origin: left;
+      transform: scaleX(0);
+    }
+
+    .sg-pin-spacer {
+      height: 200vh;
+      position: relative;
+      margin-block: var(--space-4);
+    }
+
+    .sg-pin-target {
+      display: grid;
+      place-items: center;
+      height: 40vh;
+      background: var(--color-surface);
+      border: var(--border-width) solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-family: var(--font-mono);
+      font-size: var(--fs-body-sm);
+    }
+
+    .sg-wipe-demo {
+      position: relative;
+      display: grid;
+      place-items: center;
+      height: 12rem;
+      background: var(--ink);
+      color: var(--cream);
+      border-radius: var(--radius-md);
+      font-family: var(--font-display);
+      font-size: var(--fs-display-sm);
+      margin-block: var(--space-4);
+      overflow: hidden;
     }
   </style>
 </Base>

@@ -38,6 +38,25 @@
  * An accessibility tree inspection (e.g. Chrome DevTools "Accessibility"
  * pane) on the heading must show its accessible name as the plain sentence,
  * not per-character nodes.
+ *
+ * ── NESTED MARKUP GUARD ────────────────────────────────────────────────
+ *   SplitType only understands text nodes; splitting an element that
+ *   contains other ELEMENT children (a <a> link, an <em>, a <strong>, an
+ *   inline <code>, ...) mangles that markup — SplitType's char/word spans
+ *   get interleaved with or torn through the nested tag, which for a link
+ *   can silently break the href's clickable area or hit-test region.
+ *
+ *   splitText() checks for this BEFORE calling SplitType: if `el` contains
+ *   any child that is not a plain Text node, it does NOT split. It logs
+ *   `console.warn("[split.ts] ...")` naming the offending element and
+ *   returns a no-op result (`chars`/`words`/`lines` are empty arrays,
+ *   `cleanup()` is a no-op) so calling code doesn't crash — but callers
+ *   should not rely on that fallback for anything visual; treat the
+ *   warning as a signal to either strip the nested markup before calling
+ *   splitText() (e.g. split the plain heading, keep the link elsewhere)
+ *   or accept that this specific heading cannot be character/word split.
+ *   See the `/styleguide` "split.ts — nested markup" demo for the exact
+ *   case (a heading containing an `<a>`) and its console warning.
  */
 
 import SplitType from "split-type";
@@ -51,7 +70,22 @@ export interface SplitResult {
 
 export type SplitKind = "chars" | "words" | "lines";
 
+function hasNestedElements(el: HTMLElement): boolean {
+  return Array.from(el.childNodes).some((node) => node.nodeType === Node.ELEMENT_NODE);
+}
+
 export function splitText(el: HTMLElement, opts: { type?: SplitKind | SplitKind[] } = {}): SplitResult {
+  if (hasNestedElements(el)) {
+    console.warn(
+      `[split.ts] refusing to split <${el.tagName.toLowerCase()}> (${
+        el.id ? "#" + el.id : el.className ? "." + el.className.toString().split(" ")[0] : "no id/class"
+      }): it contains nested element markup (a link, <em>, <strong>, etc.). ` +
+        "SplitType would tear through that markup and can break a link's clickable area. " +
+        "Strip the nested markup before calling splitText(), or don't split this heading. See split.ts's header comment."
+    );
+    return { chars: [], words: [], lines: [], cleanup: () => {} };
+  }
+
   const originalText = el.textContent ?? "";
   const hadAriaHidden = el.hasAttribute("aria-hidden");
   const hadAriaLabel = el.getAttribute("aria-label");

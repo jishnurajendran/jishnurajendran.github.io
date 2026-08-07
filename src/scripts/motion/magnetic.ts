@@ -27,6 +27,12 @@
  *
  * PERFORMANCE: one shared `pointermove` listener on `window`, not one per
  * element. Uses `gsap.quickTo` (transform-only, GPU-friendly) per element.
+ * Bounding-rect layout reads are BATCHED, not done per pointermove: rects
+ * are measured once on init and re-measured only on scroll/resize (each
+ * debounced via `gsap.ticker`, so a scroll gesture triggers at most one
+ * remeasure per animation frame instead of one `getBoundingClientRect()`
+ * per tracked element per `pointermove` — important once a page has many
+ * `[data-magnetic]` elements (Task 5's project grid, Task 6's nav).
  */
 
 import { gsap } from "gsap";
@@ -36,17 +42,34 @@ interface MagneticEntry {
   strength: number;
   xTo: (v: number) => void;
   yTo: (v: number) => void;
+  rect: DOMRect;
 }
 
 let entries: MagneticEntry[] = [];
 let wired = false;
 let controller: AbortController | null = null;
+let rectsDirty = false;
+
+function measureRects() {
+  entries.forEach((entry) => {
+    entry.rect = entry.el.getBoundingClientRect();
+  });
+  rectsDirty = false;
+}
+
+function onTick() {
+  if (rectsDirty) measureRects();
+}
+
+function scheduleRemeasure() {
+  rectsDirty = true;
+}
 
 function onPointerMove(e: PointerEvent) {
   if (e.pointerType !== "mouse") return;
 
   for (const entry of entries) {
-    const rect = entry.el.getBoundingClientRect();
+    const rect = entry.rect;
     const padding = Math.max(rect.width, rect.height) * 0.6;
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
@@ -86,7 +109,7 @@ export function initMagnetic(): void {
 
     const xTo = gsap.quickTo(el, "x", { duration: 0.5, ease: "power3.out" });
     const yTo = gsap.quickTo(el, "y", { duration: 0.5, ease: "power3.out" });
-    const entry: MagneticEntry = { el, strength, xTo, yTo };
+    const entry: MagneticEntry = { el, strength, xTo, yTo, rect: el.getBoundingClientRect() };
 
     el.addEventListener("pointerleave", () => reset(entry), { signal });
     el.addEventListener("pointercancel", () => reset(entry), { signal });
@@ -106,6 +129,11 @@ export function initMagnetic(): void {
     // Reset all if the pointer type flips to touch/pen mid-session, or the
     // window loses pointer tracking (tab switch, etc.).
     window.addEventListener("blur", resetAll, { signal });
+    // Batched remeasure: mark dirty on scroll/resize, actually measure at
+    // most once per tick, on GSAP's shared ticker (no private raf loop).
+    window.addEventListener("scroll", scheduleRemeasure, { passive: true, signal });
+    window.addEventListener("resize", scheduleRemeasure, { signal });
+    gsap.ticker.add(onTick);
     wired = true;
   }
 }
@@ -113,7 +141,9 @@ export function initMagnetic(): void {
 export function destroyMagnetic(): void {
   controller?.abort();
   controller = null;
+  gsap.ticker.remove(onTick);
   resetAll();
   entries = [];
   wired = false;
+  rectsDirty = false;
 }

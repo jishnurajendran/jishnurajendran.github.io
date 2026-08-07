@@ -222,18 +222,70 @@ function setupStaggerGroup(container: HTMLElement) {
 }
 
 /**
+ * registerReveal(root) — SCOPED register/unregister, for Task 5's
+ * client-side filter/sort list and Task 7's MDX post bodies.
+ *
+ * `initReveal()` (below) wires up the whole document in one un-scoped
+ * `gsap.context`, and `cleanupReveal()` reverts ALL of it — fine for a full
+ * page teardown, wrong for "I just re-rendered my publications list and
+ * want to re-wire only its reveals without touching every other section's
+ * live ScrollTriggers."
+ *
+ * Use `registerReveal(root)` instead whenever you mutate a subtree after
+ * initial load:
+ *
+ *   import { registerReveal } from "../scripts/motion/reveal";
+ *
+ *   function renderFilteredList(container: HTMLElement) {
+ *     handle?.destroy();               // undo the PREVIOUS render's reveals
+ *     container.innerHTML = renderItems(...);
+ *     handle = registerReveal(container);
+ *   }
+ *
+ * Returns `{ destroy() }` — reverts only the ScrollTriggers/tweens created
+ * for elements inside `root` (root itself is included if it carries
+ * data-reveal/-stagger). Safe to call `destroy()` more than once.
+ */
+export function registerReveal(root: ParentNode = document): { destroy: () => void } {
+  const ctx = gsap.context(() => {
+    const scopeRoot = root as Element | Document;
+    const staggerSelector = "[data-reveal-stagger]";
+    const revealSelector = "[data-reveal]";
+
+    const staggerEls =
+      "matches" in scopeRoot && (scopeRoot as Element).matches?.(staggerSelector)
+        ? [scopeRoot as unknown as HTMLElement, ...Array.from(scopeRoot.querySelectorAll<HTMLElement>(staggerSelector))]
+        : Array.from(scopeRoot.querySelectorAll<HTMLElement>(staggerSelector));
+    staggerEls.forEach((container) => setupStaggerGroup(container));
+
+    const revealEls =
+      "matches" in scopeRoot && (scopeRoot as Element).matches?.(revealSelector)
+        ? [scopeRoot as unknown as HTMLElement, ...Array.from(scopeRoot.querySelectorAll<HTMLElement>(revealSelector))]
+        : Array.from(scopeRoot.querySelectorAll<HTMLElement>(revealSelector));
+    revealEls.forEach((el) => setupSingle(el));
+  });
+
+  contexts.push(ctx);
+  let destroyed = false;
+  return {
+    destroy: () => {
+      if (destroyed) return;
+      destroyed = true;
+      ctx.revert();
+      const i = contexts.indexOf(ctx);
+      if (i !== -1) contexts.splice(i, 1);
+    },
+  };
+}
+
+/**
  * Wire up every unregistered [data-reveal] / [data-reveal-stagger] element
  * in the document. Safe to call repeatedly (e.g. after inserting new DOM).
+ * Equivalent to `registerReveal(document)` with the return value discarded
+ * — use `registerReveal()` directly if you need scoped teardown later.
  */
 export function initReveal(): void {
-  const ctx = gsap.context(() => {
-    document
-      .querySelectorAll<HTMLElement>("[data-reveal-stagger]")
-      .forEach((container) => setupStaggerGroup(container));
-
-    document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el) => setupSingle(el));
-  });
-  contexts.push(ctx);
+  registerReveal(document);
 }
 
 /** Snap every reveal-tagged element straight to its end state, no motion. */
@@ -243,7 +295,10 @@ export function snapAllRevealsToEnd(): void {
     snapToEnd(el, variant);
   });
   document.querySelectorAll<HTMLElement>("[data-reveal-stagger]").forEach((container) => {
-    Array.from(container.children).forEach((c) => snapToEnd(c, "fade"));
+    Array.from(container.children).forEach((c) => {
+      const variant = (c.getAttribute("data-reveal") as Variant) || "fade";
+      snapToEnd(c, variant);
+    });
   });
 }
 
@@ -252,4 +307,205 @@ export function cleanupReveal(): void {
   contexts.forEach((c) => c.revert());
   contexts.length = 0;
   registered = new WeakSet<Element>();
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+ * onScrollProgress(el, callback, opts?) — element-scoped scroll progress
+ * ══════════════════════════════════════════════════════════════════════
+ *
+ * `getScrollProgress()` in lenis.ts gives document-level 0..1. This gives
+ * 0..1 progress of ONE element's scroll-through, for anything driven by
+ * "how far has the viewer scrolled through this specific section" — a
+ * shader uniform (Task 4's hero), a reading-progress bar (Task 7), a
+ * scroll-linked counter, etc.
+ *
+ *   import { onScrollProgress } from "../scripts/motion/reveal";
+ *
+ *   const handle = onScrollProgress(heroEl, (progress) => {
+ *     material.uniforms.uScroll.value = progress; // 0 at start, 1 at end
+ *   });
+ *   // later: handle.kill();
+ *
+ *   // Reading-progress indicator over an <article>:
+ *   onScrollProgress(articleEl, (p) => { bar.style.transform = `scaleX(${p})`; },
+ *     { start: "top top", end: "bottom bottom" });
+ *
+ * opts.start / opts.end — ScrollTrigger start/end strings.
+ *   Default: "top bottom" / "bottom top" (progress 0 when el's top enters
+ *   the viewport bottom, progress 1 when el's bottom exits the viewport
+ *   top — i.e. progress across the element's full transit through the
+ *   viewport; good for hero/shader uniforms).
+ *   For a reading indicator that should read 0 at the top of the article
+ *   and 1 at its end (not "fully scrolled past"), pass
+ *   `{ start: "top top", end: "bottom bottom" }` as shown above.
+ *
+ * Returns `{ kill() }` — always call it on unmount/cleanup (e.g. when a
+ * blog post's article element is removed from the DOM on client-side nav).
+ * This is a raw `scrub` ScrollTrigger, not tied into reveal.ts's `contexts`
+ * array, precisely so per-element consumers own their own lifecycle.
+ */
+export function onScrollProgress(
+  el: Element,
+  callback: (progress: number) => void,
+  opts: { start?: string; end?: string } = {}
+): { kill: () => void } {
+  const st = ScrollTrigger.create({
+    trigger: el,
+    start: opts.start ?? "top bottom",
+    end: opts.end ?? "bottom top",
+    scrub: true,
+    onUpdate: (self) => callback(self.progress),
+  });
+  return { kill: () => st.kill() };
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+ * createPin(el, opts?) — shared pin primitive
+ * ══════════════════════════════════════════════════════════════════════
+ *
+ * Thin, documented wrapper over `ScrollTrigger.create({ pin: true })` so a
+ * second, divergent pinning pattern doesn't appear across Tasks 4/6/7.
+ *
+ *   import { createPin } from "../scripts/motion/reveal";
+ *
+ *   const pinned = createPin(sectionEl, { end: "+=150%", scrub: true });
+ *   // ... section content animates while pinned, driven by pinned.scrollTrigger
+ *   // on unmount / page teardown:
+ *   pinned.kill();
+ *
+ * opts.start          default "top top"
+ * opts.end            default "+=100%" (pin for one viewport height of scroll)
+ * opts.scrub          default false — pass `true` or a number of seconds to
+ *                     tie an accompanying timeline's progress to scroll
+ *                     instead of a plain hold-in-place pin
+ * opts.pinSpacing     default true — ScrollTrigger inserts spacer space so
+ *                     layout doesn't jump; set false only if you are
+ *                     managing the space yourself
+ *
+ * Returns `{ scrollTrigger, kill() }`. `scrollTrigger` is the raw
+ * ScrollTrigger instance — attach a timeline via
+ * `gsap.timeline({ scrollTrigger: pinned.scrollTrigger })` if you need the
+ * pinned duration to drive an animation, or read `.progress` in an
+ * `onUpdate` you register yourself with `ScrollTrigger.create` sharing the
+ * same trigger element. `kill()` unpins and removes the spacer.
+ *
+ * Not tracked in reveal.ts's shared `contexts` array — pins are typically
+ * one per hero/section and owned by the component that creates them.
+ */
+export function createPin(
+  el: Element,
+  opts: { start?: string; end?: string; scrub?: boolean | number; pinSpacing?: boolean } = {}
+): { scrollTrigger: ScrollTrigger; kill: () => void } {
+  const st = ScrollTrigger.create({
+    trigger: el,
+    start: opts.start ?? "top top",
+    end: opts.end ?? "+=100%",
+    pin: true,
+    scrub: opts.scrub ?? false,
+    pinSpacing: opts.pinSpacing ?? true,
+  });
+  return { scrollTrigger: st, kill: () => st.kill() };
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+ * createSectionWipe(el, opts?) — cross-section wipe transition
+ * ══════════════════════════════════════════════════════════════════════
+ *
+ * `data-reveal="mask"` clip-paths ONE element's own content into view; it
+ * is not a transition BETWEEN sections. This is: an opaque plate (colored
+ * from tokens only — `--ink` / `--cream` / `--color-overlay` /
+ * `--color-surface`) is laid over `el`, then wiped away (or in) as `el`
+ * enters, for the "framed exhibit" / layered cream-ink wipe effect Task 6's
+ * brief calls for between sections.
+ *
+ *   import { createSectionWipe } from "../scripts/motion/reveal";
+ *
+ *   // Cream plate wipes away to reveal an ink-on-cream section underneath:
+ *   createSectionWipe(sectionEl, { color: "cream", direction: "out" });
+ *
+ *   // Ink plate wipes IN over the previous section before this one settles
+ *   // (e.g. a transitional beat between two exhibits):
+ *   createSectionWipe(sectionEl, { color: "ink", direction: "in" });
+ *
+ * opts.color      "ink" | "cream" | "overlay" | "surface"   default "cream"
+ *                 Maps to var(--ink) / var(--cream) / var(--color-overlay) /
+ *                 var(--color-surface) — no other color is ever used.
+ * opts.direction  "out" (plate covers el, then wipes away — default,
+ *                 reveals el) | "in" (plate starts hidden, wipes across to
+ *                 cover el — use for a transitional beat, then remove it
+ *                 yourself or chain another createSectionWipe with
+ *                 direction "out").
+ * opts.start      ScrollTrigger start string, default "top 80%".
+ * opts.once       default true (one-shot entrance transition); pass false
+ *                 to replay on every re-entry (matches reveal.ts's
+ *                 data-reveal-replay semantics).
+ *
+ * Implementation: appends one `position:absolute; inset:0` plate `<div>`
+ * to `el` (which is given `position: relative` if it has no positioning
+ * context — set explicitly beforehand if that default is wrong for your
+ * layout), animates its `scaleY` (transform only, transform-origin set per
+ * direction) via a single ScrollTrigger, and removes the plate from the DOM
+ * in `onComplete` for the one-shot ("out"/once) case so it doesn't sit in
+ * the accessibility tree or hit-test order. Returns `{ kill() }` to tear
+ * down early (removes the ScrollTrigger and the plate immediately).
+ */
+export function createSectionWipe(
+  el: HTMLElement,
+  opts: {
+    color?: "ink" | "cream" | "overlay" | "surface";
+    direction?: "in" | "out";
+    start?: string;
+    once?: boolean;
+  } = {}
+): { kill: () => void } {
+  const colorVar =
+    opts.color === "ink"
+      ? "var(--ink)"
+      : opts.color === "overlay"
+        ? "var(--color-overlay)"
+        : opts.color === "surface"
+          ? "var(--color-surface)"
+          : "var(--cream)";
+  const direction = opts.direction ?? "out";
+  const once = opts.once ?? true;
+
+  if (getComputedStyle(el).position === "static") {
+    el.style.position = "relative";
+  }
+
+  const plate = document.createElement("div");
+  plate.setAttribute("aria-hidden", "true");
+  plate.style.cssText = `position:absolute;inset:0;background:${colorVar};pointer-events:none;z-index:var(--z-overlay);transform-origin:${
+    direction === "out" ? "bottom" : "top"
+  };will-change:transform;`;
+  el.appendChild(plate);
+  gsap.set(plate, { scaleY: direction === "out" ? 1 : 0 });
+
+  const st = ScrollTrigger.create({
+    trigger: el,
+    start: opts.start ?? "top 80%",
+    once,
+    onEnter: () => {
+      gsap.to(plate, {
+        scaleY: direction === "out" ? 0 : 1,
+        duration: cssVar("--duration-slower", 1.2),
+        ease: "power3.inOut",
+        onComplete: () => {
+          plate.style.willChange = "";
+          if (direction === "out" && once) plate.remove();
+        },
+      });
+    },
+    onLeaveBack:
+      !once
+        ? () => gsap.set(plate, { scaleY: direction === "out" ? 1 : 0 })
+        : undefined,
+  });
+
+  return {
+    kill: () => {
+      st.kill();
+      plate.remove();
+    },
+  };
 }

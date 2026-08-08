@@ -1,0 +1,181 @@
+---
+/**
+ * Publications page — Global Constraint 2 is the whole point of this file.
+ * Reverse-chronological, grouped by year, from the `publications`
+ * collection. Section-entry reveal only (data-reveal-stagger per year
+ * group); everything inside a group is a plain, selectable, linkable,
+ * copyable <ol>/<li> list. Filter/sort controls are vanilla JS,
+ * progressive enhancement over a complete plain list.
+ */
+import Base from "../layouts/Base.astro";
+import { getCollection } from "astro:content";
+import PublicationRecord from "../components/pub/PublicationRecord.astro";
+
+const all = await getCollection("publications");
+const sorted = [...all].sort((a, b) => b.data.year - a.data.year);
+
+const years = [...new Set(sorted.map((e) => e.data.year))].sort((a, b) => b - a);
+
+const groups = years.map((year) => ({
+  year,
+  entries: sorted.filter((e) => e.data.year === year),
+}));
+
+const hasThesis = sorted.some((e) => e.data.abbr === "UNICT" || /universit/i.test(e.data.venue));
+---
+
+<Base title="Publications" description="Peer-reviewed publications and thesis work by Jishnu Rajendran on open quantum systems, ultrastrong coupling, and quantum walks.">
+  <section class="pubs-intro">
+    <h1>Publications</h1>
+    <p>
+      {sorted.length} records, reverse-chronological. Every title links to its DOI or thesis
+      record; abstracts are collapsed by default. Use the controls below to narrow by year or
+      type — they work without JavaScript too, they just show everything.
+    </p>
+
+    <form class="pubs-filters" id="pubs-filters">
+      <div class="pubs-filters__field">
+        <label for="filter-year">Year</label>
+        <select id="filter-year" name="year">
+          <option value="all">All years</option>
+          {years.map((y) => <option value={y}>{y}</option>)}
+        </select>
+      </div>
+      <div class="pubs-filters__field">
+        <label for="filter-type">Type</label>
+        <select id="filter-type" name="type">
+          <option value="all">All types</option>
+          <option value="article">Journal article</option>
+          {hasThesis && <option value="thesis">PhD thesis</option>}
+        </select>
+      </div>
+      <p class="pubs-filters__count" role="status" aria-live="polite" id="pubs-filters-count"></p>
+    </form>
+  </section>
+
+  {
+    groups.map((group) => (
+      <section class="pubs-year-group" data-reveal-stagger="0.06">
+        <h2 class="pubs-year-group__heading" data-reveal="fade">
+          <time datetime={String(group.year)}>{group.year}</time>
+        </h2>
+        <ol class="pubs-year-group__list" data-reveal="fade">
+          {group.entries.map((entry) => (
+            <li>
+              <PublicationRecord entry={entry} />
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+
+  <script>
+    import { initBibtexCopy } from "../components/pub/clipboard";
+    initBibtexCopy();
+
+    const form = document.getElementById("pubs-filters") as HTMLFormElement | null;
+    const yearSelect = document.getElementById("filter-year") as HTMLSelectElement | null;
+    const typeSelect = document.getElementById("filter-type") as HTMLSelectElement | null;
+    const countEl = document.getElementById("pubs-filters-count");
+
+    function applyFilters() {
+      const year = yearSelect?.value ?? "all";
+      const type = typeSelect?.value ?? "all";
+      const records = Array.from(document.querySelectorAll<HTMLElement>(".pub-record"));
+      let visible = 0;
+
+      records.forEach((record) => {
+        const matchesYear = year === "all" || record.dataset.year === year;
+        const matchesType = type === "all" || record.dataset.type === type;
+        const show = matchesYear && matchesType;
+        const li = record.closest("li");
+        if (li) li.hidden = !show;
+        if (show) visible += 1;
+      });
+
+      document.querySelectorAll<HTMLElement>(".pubs-year-group").forEach((group) => {
+        const anyVisible = Array.from(group.querySelectorAll("li")).some((li) => !li.hidden);
+        group.hidden = !anyVisible;
+      });
+
+      if (countEl) countEl.textContent = `Showing ${visible} of ${records.length} publications.`;
+    }
+
+    if (form) {
+      yearSelect?.addEventListener("change", applyFilters);
+      typeSelect?.addEventListener("change", applyFilters);
+      applyFilters();
+    }
+  </script>
+
+  <style>
+    .pubs-intro {
+      padding: var(--space-section) var(--space-gutter) var(--space-6);
+      max-width: var(--max-width-wide);
+    }
+
+    .pubs-intro p {
+      max-width: var(--max-width-content);
+      color: var(--color-muted);
+      margin-top: var(--space-3);
+    }
+
+    .pubs-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-5);
+      margin-top: var(--space-6);
+      padding-top: var(--space-5);
+      border-top: var(--border-width) solid var(--color-border);
+    }
+
+    .pubs-filters__field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      font-size: var(--fs-body-sm);
+    }
+
+    .pubs-filters__field label {
+      color: var(--color-muted);
+      text-transform: uppercase;
+      letter-spacing: var(--ls-wide);
+      font-size: var(--fs-caption);
+    }
+
+    .pubs-filters__field select {
+      font: inherit;
+      font-size: var(--fs-body-sm);
+      background: var(--color-surface);
+      color: var(--color-fg);
+      border: var(--border-width) solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      padding: var(--space-2) var(--space-3);
+    }
+
+    .pubs-filters__count {
+      color: var(--color-muted);
+      font-size: var(--fs-body-sm);
+    }
+
+    .pubs-year-group {
+      padding: 0 var(--space-gutter) var(--space-7);
+      max-width: var(--max-width-wide);
+    }
+
+    .pubs-year-group__heading {
+      font-family: var(--font-mono);
+      font-size: var(--fs-display-sm);
+      color: var(--color-muted);
+      margin-bottom: var(--space-4);
+    }
+
+    .pubs-year-group__list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+  </style>
+</Base>

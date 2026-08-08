@@ -41,14 +41,14 @@ const { name, roles } = Astro.props;
 <style>
   .hero {
     position: relative;
-    min-height: 100svh;
+    min-height: clamp(380px, 45vh, 520px);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     overflow: hidden;
     background: var(--cream);
     padding: var(--space-gutter);
-    padding-bottom: var(--space-9);
+    padding-block: clamp(3rem, 6vw, 5rem) var(--space-6);
   }
 
   /* Fixed aspect box reserved up front from the poster's intrinsic
@@ -100,6 +100,9 @@ const { name, roles } = Astro.props;
   .hero-content {
     position: relative;
     z-index: var(--z-content);
+    max-width: var(--max-width-wide);
+    margin-inline: auto;
+    width: 100%;
   }
 
   .hero-name {
@@ -109,35 +112,43 @@ const { name, roles } = Astro.props;
     letter-spacing: var(--ls-tight);
     color: var(--ink);
     margin: 0;
-    /* Belt-and-braces with the scrim: a soft cream halo so the glyph edges
-     * stay legible even during the scrim's feathered transition band. */
     text-shadow:
       0 0 0.4em var(--cream-80),
       0 0 0.9em var(--cream-60);
-    /* Masked ink-on-cream reveal target; clip-path is animated by the intro
-     * script. inset(0% 0% 0% 0%) === fully visible (not "hidden"), so the
-     * *closed* state is expressed explicitly below and only touched by JS
-     * when motion is enabled. */
     clip-path: inset(0 0 0 0);
   }
 
   .hero-roles {
     list-style: none;
-    margin: var(--space-4) 0 0;
+    margin: var(--space-3) 0 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-4) var(--space-6);
+    gap: var(--space-2) var(--space-3);
     font-family: var(--font-text);
-    font-size: var(--fs-body-lg);
-    color: var(--color-muted);
-    text-shadow:
-      0 0 0.4em var(--cream-80),
-      0 0 0.9em var(--cream-60);
   }
 
   .hero-role {
-    opacity: 1;
+    font-family: var(--font-mono);
+    font-size: var(--fs-body-sm);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    padding: var(--space-1) var(--space-3);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--cream-60);
+    backdrop-filter: blur(4px);
+    color: var(--color-fg);
+    transition:
+      transform var(--duration-fast) var(--ease-out-expo),
+      border-color var(--duration-fast) var(--ease-out-expo),
+      background-color var(--duration-fast) var(--ease-out-expo);
+  }
+
+  .hero-role:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    background: var(--cream-80);
   }
 
   .hero-skip {

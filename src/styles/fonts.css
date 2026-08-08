@@ -5,9 +5,33 @@
  */
 
 @font-face {
-  font-family: "Clash Display";
-  src: url("/fonts/clash-display/ClashDisplay-Variable.woff2") format("woff2");
-  font-weight: 200 700;
+  font-family: "Inknut Antiqua";
+  src: url("/fonts/inknut-antiqua/inknut-antiqua-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inknut Antiqua";
+  src: url("/fonts/inknut-antiqua/inknut-antiqua-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inknut Antiqua";
+  src: url("/fonts/inknut-antiqua/inknut-antiqua-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inknut Antiqua";
+  src: url("/fonts/inknut-antiqua/inknut-antiqua-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }

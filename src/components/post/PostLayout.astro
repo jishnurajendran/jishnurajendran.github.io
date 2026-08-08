@@ -54,11 +54,72 @@ const formattedDate = new Intl.DateTimeFormat("en-GB", {
   </article>
 </Base>
 
+<script>
+  async function renderMermaidDiagrams() {
+    const blocks = Array.from(document.querySelectorAll<HTMLElement>("pre")).filter((el) => {
+      const codeEl = el.querySelector("code");
+      const isMermaid =
+        el.classList.contains("language-mermaid") ||
+        el.classList.contains("mermaid") ||
+        el.getAttribute("data-language") === "mermaid" ||
+        (codeEl && (codeEl.classList.contains("language-mermaid") || codeEl.classList.contains("mermaid")));
+      return isMermaid;
+    });
+
+    if (blocks.length === 0) return;
+
+    try {
+      const mermaid = (await import("mermaid")).default;
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: "neutral",
+        themeVariables: {
+          fontFamily: '"Satoshi", sans-serif',
+          fontSize: "14px",
+          primaryColor: "#f5f3ec",
+          primaryTextColor: "#1a201c",
+          primaryBorderColor: "#485c4b",
+          lineColor: "#485c4b",
+          tertiaryColor: "#f5f3ec",
+          nodeBorder: "#485c4b",
+        },
+        securityLevel: "loose",
+      });
+
+      for (let i = 0; i < blocks.length; i++) {
+        const block = blocks[i];
+        const code = block.textContent?.trim() || "";
+        if (!code) continue;
+
+        const container = document.createElement("div");
+        container.className = "mermaid-diagram";
+        container.style.marginBlock = "var(--space-6)";
+        container.style.overflowX = "auto";
+        container.style.display = "flex";
+        container.style.justifyContent = "center";
+        container.style.padding = "var(--space-4)";
+        container.style.background = "var(--color-surface)";
+        container.style.borderRadius = "var(--radius-md)";
+        container.style.border = "var(--border-width) solid var(--color-border)";
+
+        const id = `mermaid-svg-${i}-${Date.now()}`;
+        const { svg } = await mermaid.render(id, code);
+        container.innerHTML = svg;
+        block.replaceWith(container);
+      }
+    } catch (err) {
+      console.error("Failed to render Mermaid diagram:", err);
+    }
+  }
+
+  renderMermaidDiagrams();
+</script>
+
 <style>
   .post {
-    max-width: 38rem; /* ~65-75ch measure at --fs-body-lg */
+    max-width: var(--max-width-content);
     margin-inline: auto;
-    padding-block: var(--space-9) var(--space-10);
+    padding-block: clamp(2.5rem, 5vw, 4.5rem) var(--space-8);
     padding-inline: var(--space-gutter);
   }
 

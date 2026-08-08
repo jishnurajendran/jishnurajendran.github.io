@@ -43,6 +43,7 @@
     pointer-events: none;
     /* Hidden until JS confirms fine pointer + motion enabled. */
     display: none;
+    mix-blend-mode: difference;
   }
 
   .cursor.is-active {
@@ -62,13 +63,13 @@
   .cursor__dot {
     width: 6px;
     height: 6px;
-    background: var(--color-fg);
+    background: #ffffff;
   }
 
   .cursor__ring {
     width: 32px;
     height: 32px;
-    border: var(--border-width) solid var(--color-border-strong);
+    border: var(--border-width) solid rgba(255, 255, 255, 0.7);
     transition:
       width var(--duration-fast) var(--ease-out-expo),
       height var(--duration-fast) var(--ease-out-expo),
@@ -79,22 +80,21 @@
   .cursor[data-state="link"] .cursor__ring {
     width: 56px;
     height: 56px;
-    background: var(--ink-10);
+    background: rgba(255, 255, 255, 0.2);
     border-color: transparent;
   }
 
   .cursor[data-state="drag"] .cursor__ring {
     width: 72px;
     height: 72px;
-    background: var(--accent-20);
+    background: rgba(255, 255, 255, 0.3);
     border-color: transparent;
   }
 
   .cursor[data-state="view"] .cursor__ring {
     width: 64px;
     height: 64px;
-    background: var(--color-fg);
-    opacity: 0.9;
+    background: rgba(255, 255, 255, 0.85);
   }
 
   /* Never mount on coarse/touch pointers. */

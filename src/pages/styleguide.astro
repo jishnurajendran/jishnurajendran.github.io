@@ -1,6 +1,5 @@
 ---
 import Base from "../layouts/Base.astro";
-import Cursor from "../components/Cursor.astro";
 
 const colorTokens = [
   "--ink",
@@ -136,7 +135,7 @@ const maxWidths = ["--max-width-content", "--max-width-wide", "--max-width-full"
 
       <h3>Families</h3>
       <p style="font-family: var(--font-display); font-size: var(--fs-display-sm);">
-        Clash Display — <code>--font-display</code>
+        Inknut Antiqua — <code>--font-display</code>
       </p>
       <p style="font-family: var(--font-text); font-size: var(--fs-body-lg);">
         Satoshi — <code>--font-text</code> — The quick brown fox jumps over the lazy dog.
@@ -318,8 +317,6 @@ const maxWidths = ["--max-width-content", "--max-width-wide", "--max-width-full"
       </p>
     </section>
   </div>
-
-  <Cursor />
 
   <script>
     import { gsap } from "gsap";

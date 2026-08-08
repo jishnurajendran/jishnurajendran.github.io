@@ -51,13 +51,13 @@ const formatDate = (d: Date) =>
   .blog-index {
     max-width: var(--max-width-wide);
     margin-inline: auto;
-    padding-block: var(--space-9) var(--space-10);
+    padding-block: clamp(2.5rem, 5vw, 4.5rem) var(--space-8);
     padding-inline: var(--space-gutter);
   }
 
   .blog-index__header {
-    max-width: 44rem;
-    margin-bottom: var(--space-8);
+    max-width: var(--max-width-content);
+    margin-bottom: var(--space-6);
   }
 
   .blog-index__header h1 {

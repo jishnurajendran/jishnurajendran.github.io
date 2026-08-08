@@ -28,39 +28,60 @@ const orcidUrl = `https://orcid.org/${socials.orcid_id}`;
     font-size: var(--fs-caption);
     text-transform: uppercase;
     letter-spacing: var(--ls-widest);
-    color: var(--color-muted);
-    margin-bottom: var(--space-5);
+    color: var(--cream-60);
+    margin-bottom: var(--space-4);
   }
 
   .contact__lead {
     font-family: var(--font-display);
-    font-size: var(--fs-display-md);
-    margin-bottom: var(--space-6);
-    /* Task 8 fix: the unbroken email address overflowed the viewport at
-     * 360px width at this display-scale font size, causing horizontal body
-     * scroll (Task 8 responsive audit). Allow the address to wrap. */
+    font-size: var(--fs-display-sm);
+    margin-bottom: var(--space-5);
     overflow-wrap: break-word;
     word-break: break-word;
   }
 
   .contact__lead a {
-    color: var(--color-fg);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--cream);
+    padding: var(--space-3) var(--space-5);
+    border: var(--border-width) solid var(--cream-40);
+    border-radius: var(--radius-pill);
+    background: var(--cream-10);
+    transition:
+      transform var(--duration-fast) var(--ease-out-expo),
+      border-color var(--duration-fast) var(--ease-out-expo),
+      background-color var(--duration-fast) var(--ease-out-expo);
+  }
+
+  .contact__lead a:hover {
+    transform: translateY(-2px);
+    border-color: var(--cream);
+    background: var(--cream-20);
   }
 
   .contact__links {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-6);
-    font-size: var(--fs-body-md);
+    gap: var(--space-4);
+    font-size: var(--fs-body-sm);
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-wide);
+    list-style: none;
+    padding: 0;
+    margin: 0;
   }
 
   .contact__links a {
-    color: var(--color-link);
+    color: var(--cream-80);
     text-decoration: underline;
-    text-underline-offset: 0.15em;
+    text-underline-offset: 0.25em;
+    transition: color var(--duration-fast);
   }
 
   .contact__links a:hover {
-    color: var(--color-link-hover);
+    color: var(--cream);
   }
 </style>

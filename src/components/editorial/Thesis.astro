@@ -9,16 +9,35 @@
  */
 ---
 
-<p class="thesis" data-reveal="rise">
-  Quantum device theory, at the intersection of theory and experiment.
-</p>
+<div class="thesis-wrapper" data-reveal="rise">
+  <span class="thesis-label">Focus</span>
+  <p class="thesis">
+    Quantum Technology, quantum and computation.
+  </p>
+</div>
 
 <style>
+  .thesis-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .thesis-label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-widest);
+    color: var(--accent);
+    font-weight: var(--fw-semibold);
+  }
+
   .thesis {
     font-family: var(--font-display);
     font-size: var(--fs-display-md);
     line-height: var(--lh-snug);
     letter-spacing: var(--ls-tight);
-    max-width: 20ch;
+    color: var(--ink);
+    margin: 0;
   }
 </style>

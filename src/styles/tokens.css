@@ -9,13 +9,13 @@
   /* ---------------------------------------------------------------------
    * Color — duotone core + derived alphas
    * ------------------------------------------------------------------- */
-  --ink: #292919;
-  --cream: #f7f7ee;
-  --accent: #55624a; /* muted oxidized patina green — measured 6.03:1 on --cream */
+  --ink: #1a201c; /* Deep Charcoal Pine (Sanzo Wada #348) */
+  --cream: #f5f3ec; /* Warm Soft Washi Parchment (Sanzo Wada #2) */
+  --accent: #485c4b; /* Calm Muted Pine Patina (Sanzo Wada #218) — 5.85:1 on --cream */
 
-  --ink-rgb: 41, 41, 25;
-  --cream-rgb: 247, 247, 238;
-  --accent-rgb: 85, 98, 74;
+  --ink-rgb: 26, 32, 28;
+  --cream-rgb: 245, 243, 236;
+  --accent-rgb: 72, 92, 75;
 
   --ink-05: rgba(var(--ink-rgb), 0.05);
   --ink-10: rgba(var(--ink-rgb), 0.1);
@@ -90,7 +90,7 @@
   /* ---------------------------------------------------------------------
    * Type — families (see fonts.css for @font-face)
    * ------------------------------------------------------------------- */
-  --font-display: "Clash Display", "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inknut Antiqua", Georgia, "Times New Roman", serif;
   --font-text: "Satoshi", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
@@ -98,17 +98,17 @@
    * 22vw at the narrow end down to 15vw at the wide end (375px→1440px
    * reference pair): preferred = 12.5vw + 2.25rem. At 375px that resolves
    * to ~5.18rem (~22.1vw); at 1440px it resolves to exactly 13.5rem (15vw). */
-  --fs-hero: clamp(5rem, 12.5vw + 2.25rem, 13.5rem);
-  --fs-display-xl: clamp(2.75rem, 9vw, 7rem);
-  --fs-display-lg: clamp(2.25rem, 6vw, 4.5rem);
-  --fs-display-md: clamp(1.75rem, 4vw, 3rem);
-  --fs-display-sm: clamp(1.375rem, 2.6vw, 2rem);
-  --fs-body-xl: clamp(1.25rem, 1.4vw + 0.9rem, 1.5rem);
-  --fs-body-lg: clamp(1.125rem, 0.8vw + 0.95rem, 1.25rem);
+  --fs-hero: clamp(2.5rem, 4.5vw + 0.5rem, 5rem);
+  --fs-display-xl: clamp(2.25rem, 5vw, 4.5rem);
+  --fs-display-lg: clamp(1.85rem, 3.5vw, 3.25rem);
+  --fs-display-md: clamp(1.5rem, 2.5vw, 2.25rem);
+  --fs-display-sm: clamp(1.2rem, 1.8vw, 1.6rem);
+  --fs-body-xl: clamp(1.15rem, 1.2vw + 0.8rem, 1.35rem);
+  --fs-body-lg: clamp(1.05rem, 0.6vw + 0.85rem, 1.15rem);
   --fs-body-md: 1rem;
   --fs-body-sm: 0.875rem;
   --fs-caption: 0.75rem;
-  --fs-mono: 0.9375rem;
+  --fs-mono: 0.875rem;
 
   --lh-tight: 1.05;
   --lh-snug: 1.2;
@@ -143,13 +143,13 @@
   --space-12: 16rem;
 
   /* Fluid section rhythm */
-  --space-section: clamp(4rem, 10vw, 10rem);
+  --space-section: clamp(2.5rem, 4.5vw, 4.5rem);
   --space-gutter: clamp(1.25rem, 5vw, 4rem);
 
   /* ---------------------------------------------------------------------
    * Layout
    * ------------------------------------------------------------------- */
-  --max-width-content: 44rem;
+  --max-width-content: 54rem;
   --max-width-wide: 72rem;
   --max-width-full: 96rem;
   --border-width: 1px;

@@ -11,29 +11,35 @@ import Contact from "../components/editorial/Contact.astro";
 ---
 
 <Base title="Jishnu Rajendran">
-  <Hero name="Jishnu Rajendran" roles={["Quantum Engineer", "Device Theory", "Open Quantum Systems"]} />
+  <Hero name="Jishnu Rajendran" roles={["Quantum Researcher", "Device Theory", "Quantum Error Correction"]} />
 
-  <EditorialSection id="thesis" color="cream" label="Thesis">
-    <Thesis />
+  <EditorialSection id="about" color="cream" label="About" wide>
+    <div class="editorial-grid editorial-grid--about">
+      <div class="editorial-col">
+        <Thesis />
+      </div>
+      <div class="editorial-col">
+        <Bio />
+      </div>
+    </div>
   </EditorialSection>
 
-  <EditorialSection id="about" color="ink" label="About">
-    <Bio />
-  </EditorialSection>
-
-  <EditorialSection id="expertise" color="cream" label="Expertise" wide>
-    <Expertise />
-  </EditorialSection>
-
-  <EditorialSection id="research" color="ink" label="Research interests">
-    <ResearchInterests />
+  <EditorialSection id="research-expertise" color="ink" label="Research & Expertise" wide>
+    <div class="editorial-grid editorial-grid--expertise">
+      <div class="editorial-col">
+        <ResearchInterests />
+      </div>
+      <div class="editorial-col">
+        <Expertise />
+      </div>
+    </div>
   </EditorialSection>
 
   <EditorialSection id="publications" color="cream" label="Selected publications" wide>
     <SelectedPublications limit={3} heading="Selected publications" />
   </EditorialSection>
 
-  <EditorialSection id="contact" color="ink" label="Contact">
+  <EditorialSection id="contact" color="ink" label="Contact" wide>
     <Contact />
   </EditorialSection>
 </Base>
@@ -49,3 +55,23 @@ import Contact from "../components/editorial/Contact.astro";
     createSectionWipe(el, { color, direction: "out" });
   });
 </script>
+
+<style>
+  .editorial-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6) var(--space-8);
+  }
+
+  @media (min-width: 768px) {
+    .editorial-grid--about {
+      grid-template-columns: 1fr 1.4fr;
+      align-items: start;
+    }
+
+    .editorial-grid--expertise {
+      grid-template-columns: 1fr 1.3fr;
+      align-items: start;
+    }
+  }
+</style>

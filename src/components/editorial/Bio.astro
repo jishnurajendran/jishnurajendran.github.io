@@ -8,8 +8,8 @@ import { about } from "./aboutContent";
 ---
 
 <div class="bio">
-  <h2 class="bio__eyebrow" data-reveal="fade">About</h2>
-  <p class="bio__text" data-reveal="rise" set:html={about.bioHtml} />
+  <h2 class="bio__eyebrow" data-reveal="fade">Background</h2>
+  <div class="bio__text" data-reveal="rise" set:html={about.bioHtml} />
 </div>
 
 <style>
@@ -19,7 +19,7 @@ import { about } from "./aboutContent";
     text-transform: uppercase;
     letter-spacing: var(--ls-widest);
     color: var(--color-muted);
-    margin-bottom: var(--space-5);
+    margin-bottom: var(--space-3);
   }
 
   .bio__text {
@@ -30,7 +30,9 @@ import { about } from "./aboutContent";
   .bio__text :global(a) {
     color: var(--color-link);
     text-decoration: underline;
-    text-underline-offset: 0.15em;
+    text-underline-offset: 0.2em;
+    font-weight: var(--fw-medium);
+    transition: color var(--duration-fast);
   }
 
   .bio__text :global(a:hover) {

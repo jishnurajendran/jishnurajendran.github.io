@@ -1,17 +1,51 @@
 ---
-
+import Base from "../layouts/Base.astro";
+import Hero from "../components/hero/Hero.astro";
+import SelectedPublications from "../components/pub/SelectedPublications.astro";
+import EditorialSection from "../components/editorial/EditorialSection.astro";
+import Thesis from "../components/editorial/Thesis.astro";
+import Bio from "../components/editorial/Bio.astro";
+import Expertise from "../components/editorial/Expertise.astro";
+import ResearchInterests from "../components/editorial/ResearchInterests.astro";
+import Contact from "../components/editorial/Contact.astro";
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Base title="Jishnu Rajendran">
+  <Hero name="Jishnu Rajendran" roles={["Quantum Engineer", "Device Theory", "Open Quantum Systems"]} />
+
+  <EditorialSection id="thesis" color="cream" label="Thesis">
+    <Thesis />
+  </EditorialSection>
+
+  <EditorialSection id="about" color="ink" label="About">
+    <Bio />
+  </EditorialSection>
+
+  <EditorialSection id="expertise" color="cream" label="Expertise" wide>
+    <Expertise />
+  </EditorialSection>
+
+  <EditorialSection id="research" color="ink" label="Research interests">
+    <ResearchInterests />
+  </EditorialSection>
+
+  <EditorialSection id="publications" color="cream" label="Selected publications" wide>
+    <SelectedPublications limit={3} heading="Selected publications" />
+  </EditorialSection>
+
+  <EditorialSection id="contact" color="ink" label="Contact">
+    <Contact />
+  </EditorialSection>
+</Base>
+
+<script>
+  import { initMotion } from "../scripts/motion/motion";
+  import { createSectionWipe } from "../scripts/motion/reveal";
+
+  initMotion();
+
+  document.querySelectorAll<HTMLElement>("[data-section-wipe]").forEach((el) => {
+    const color = (el.dataset.wipeColor as "ink" | "cream" | "overlay" | "surface") ?? "cream";
+    createSectionWipe(el, { color, direction: "out" });
+  });
+</script>

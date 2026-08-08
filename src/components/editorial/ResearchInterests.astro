@@ -1,0 +1,29 @@
+---
+/**
+ * Renders the "Research Interests" paragraph from about.md verbatim.
+ * See aboutContent.ts's header comment for the exact (word-preserving)
+ * transformation applied.
+ */
+import { about } from "./aboutContent";
+---
+
+<div class="research">
+  <h2 class="research__eyebrow" data-reveal="fade">Research interests</h2>
+  <p class="research__text" data-reveal="rise" set:html={about.researchInterestsHtml} />
+</div>
+
+<style>
+  .research__eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-widest);
+    color: var(--color-muted);
+    margin-bottom: var(--space-5);
+  }
+
+  .research__text {
+    font-size: var(--fs-body-lg);
+    line-height: var(--lh-relaxed);
+  }
+</style>

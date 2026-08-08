@@ -1,0 +1,70 @@
+---
+/**
+ * A single "framed exhibit" section for the home-page gallery walk.
+ * Wraps its slot content in a section element and, client-side, attaches a
+ * createSectionWipe() cream/ink plate that wipes away as the section enters
+ * the viewport. Self-gates under reduced motion via the motion API (no
+ * plate is ever created, content is always visible) — see task-3-report.md.
+ */
+interface Props {
+  id?: string;
+  color?: "ink" | "cream" | "overlay" | "surface";
+  label?: string;
+  wide?: boolean;
+}
+
+const { id, color = "cream", label, wide = false } = Astro.props;
+---
+
+<section
+  class="editorial-section"
+  class:list={[{ "editorial-section--wide": wide, "editorial-section--ink": color === "ink" }]}
+  id={id}
+  data-section-wipe
+  data-wipe-color={color === "ink" ? "cream" : "ink"}
+  aria-label={label}
+>
+  <div class="editorial-section__frame">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .editorial-section {
+    position: relative;
+    padding-block: var(--space-section);
+    padding-inline: var(--space-gutter);
+    background: var(--cream);
+    color: var(--ink);
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .editorial-section--ink {
+    background: var(--ink);
+    color: var(--cream);
+    border-bottom-color: var(--cream-20);
+  }
+
+  .editorial-section--ink :global(.bio__eyebrow),
+  .editorial-section--ink :global(.research__eyebrow),
+  .editorial-section--ink :global(.contact__eyebrow) {
+    color: var(--cream-60);
+  }
+
+  .editorial-section--ink :global(a) {
+    color: var(--cream);
+  }
+
+  .editorial-section__frame {
+    max-width: var(--max-width-content);
+    margin-inline: auto;
+  }
+
+  .editorial-section--wide .editorial-section__frame {
+    max-width: var(--max-width-wide);
+  }
+
+  .editorial-section:last-of-type {
+    border-bottom: none;
+  }
+</style>

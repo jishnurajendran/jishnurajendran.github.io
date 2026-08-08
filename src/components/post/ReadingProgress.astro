@@ -1,0 +1,98 @@
+---
+/**
+ * Scroll-linked reading-progress bar. Drives off Task 3's onScrollProgress
+ * primitive (src/scripts/motion/reveal.ts), the one sanctioned place to
+ * scrub, per the PLAN's Task 7 brief.
+ *
+ * Reduced-motion handling lives HERE, not in the shared primitive:
+ * onScrollProgress's documented contract is to call callback(1) once under
+ * `prefers-reduced-motion: reduce` (treating the article as "fully scrolled
+ * through", matching how other reveals snap to their end state). That is
+ * correct for a shader uniform but wrong for a progress bar — a full bar at
+ * the top of a post the reader hasn't started is misleading. So this
+ * component checks prefers-reduced-motion itself before ever calling
+ * onScrollProgress, and simply hides the indicator instead.
+ */
+interface Props {
+  targetId: string;
+}
+const { targetId } = Astro.props;
+---
+
+<div class="reading-progress" data-reading-progress data-target={targetId} aria-hidden="true">
+  <div class="reading-progress__bar" data-reading-progress-bar></div>
+</div>
+
+<style>
+  .reading-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: transparent;
+    z-index: var(--z-sticky);
+  }
+
+  .reading-progress__bar {
+    height: 100%;
+    width: 100%;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    will-change: transform;
+  }
+
+  /* Belt-and-braces: even if script logic ever changes, a reduced-motion
+     visitor never sees a bar rendered as "complete" on load. */
+  @media (prefers-reduced-motion: reduce) {
+    .reading-progress {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { onScrollProgress } from "../../scripts/motion/reveal";
+  import { initMotion } from "../../scripts/motion/motion";
+
+  function initReadingProgress() {
+    // motion.ts's initMotion() is not wired globally in Base.astro (Task 3
+    // leaves that to whichever page needs it); it's idempotent (guarded by
+    // an internal `started` flag) so it's safe to call here too, ensuring
+    // Lenis/ScrollTrigger are up even when a blog post is the entry page.
+    initMotion();
+    const root = document.querySelector<HTMLElement>("[data-reading-progress]");
+    if (!root) return;
+    const bar = root.querySelector<HTMLElement>("[data-reading-progress-bar]");
+    const targetId = root.dataset.target;
+    const target = targetId ? document.getElementById(targetId) : null;
+    if (!bar || !target) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      // Do not call onScrollProgress at all: its contract fires callback(1)
+      // once for reduced motion, which would read as "you finished the
+      // article" before the reader has scrolled. Keep the bar hidden/at 0
+      // instead — the element is also display:none via CSS as a backstop.
+      bar.style.transform = "scaleX(0)";
+      return;
+    }
+
+    onScrollProgress(
+      target,
+      (progress) => {
+        bar.style.transform = `scaleX(${progress})`;
+      },
+      { start: "top top", end: "bottom bottom" }
+    );
+  }
+
+  // `astro:page-load` only fires when the ClientRouter (view transitions) is
+  // active; this site does a plain MPA navigation per page, so it never
+  // fires on a normal load. Run on this script's own execution (module
+  // scripts run after the DOM up to this point is parsed) and also listen
+  // for astro:page-load in case a later task turns on view transitions.
+  initReadingProgress();
+  document.addEventListener("astro:page-load", initReadingProgress);
+</script>

@@ -1,0 +1,128 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getCollection } from "astro:content";
+
+const posts = (await getCollection("posts")).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const formatDate = (d: Date) =>
+  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(d);
+---
+
+<Base title="Blog" description="Notes on quantum computation, open quantum systems, and device theory.">
+  <section class="blog-index">
+    <header class="blog-index__header">
+      <h1>Blog</h1>
+      <p>Notes on quantum computation, open quantum systems, and whatever else is on the bench.</p>
+    </header>
+
+    <ol class="blog-index__list" data-reveal-stagger="0.08">
+      {posts.map((post) => {
+        const tags = Array.isArray(post.data.tags)
+          ? post.data.tags
+          : post.data.tags
+            ? [post.data.tags]
+            : [];
+        return (
+          <li class="blog-index__item" data-reveal="rise">
+            <a class="blog-index__link" href={`/blog/${post.id}/`}>
+              <time class="blog-index__date" datetime={post.data.date.toISOString()}>
+                {formatDate(post.data.date)}
+              </time>
+              <h2 class="blog-index__title">{post.data.title}</h2>
+              {post.data.description && <p class="blog-index__description">{post.data.description}</p>}
+              {tags.length > 0 && (
+                <p class="blog-index__tags">
+                  {tags.map((tag) => <span class="blog-index__tag">#{tag}</span>)}
+                </p>
+              )}
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+
+    {posts.length === 0 && <p>No posts yet.</p>}
+  </section>
+</Base>
+
+<style>
+  .blog-index {
+    max-width: var(--max-width-wide);
+    margin-inline: auto;
+    padding-block: var(--space-9) var(--space-10);
+    padding-inline: var(--space-gutter);
+  }
+
+  .blog-index__header {
+    max-width: 44rem;
+    margin-bottom: var(--space-8);
+  }
+
+  .blog-index__header h1 {
+    font-size: var(--fs-display-xl);
+    margin-bottom: var(--space-3);
+  }
+
+  .blog-index__header p {
+    color: var(--color-muted);
+    font-size: var(--fs-body-lg);
+  }
+
+  .blog-index__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .blog-index__item {
+    border-top: var(--border-width) solid var(--color-border);
+  }
+  .blog-index__item:last-child {
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .blog-index__link {
+    display: block;
+    padding-block: var(--space-6);
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .blog-index__date {
+    display: block;
+    color: var(--color-muted);
+    font-size: var(--fs-body-sm);
+    margin-bottom: var(--space-2);
+  }
+
+  .blog-index__title {
+    font-size: var(--fs-display-sm);
+    margin-bottom: var(--space-2);
+  }
+
+  .blog-index__description {
+    color: var(--color-muted);
+    max-width: 60ch;
+  }
+
+  .blog-index__tags {
+    margin-top: var(--space-3);
+    display: flex;
+    gap: var(--space-3);
+  }
+
+  .blog-index__tag {
+    color: var(--color-link);
+    font-size: var(--fs-body-sm);
+  }
+
+  .blog-index__link:hover .blog-index__title,
+  .blog-index__link:focus-visible .blog-index__title {
+    color: var(--color-link-hover);
+    text-decoration: underline;
+  }
+</style>

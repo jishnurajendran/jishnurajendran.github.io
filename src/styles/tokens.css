@@ -63,12 +63,20 @@
    * full ink for identifiers/plain text, and --accent reserved for the two
    * highest-signal token classes (keywords, strings) so the accent stays
    * "one accent" in spirit even inside code blocks. */
+  /* Task 7 fix: --code-comment at ink-40 measured ~2.28:1 against the
+   * composited --code-bg (ink-05 over --cream) — fails WCAG AA (4.5:1) for
+   * normal text. Auditing the whole ramp the same way (composited over
+   * --code-bg, not over --cream) also failed --code-punctuation (ink-60,
+   * ~3.83:1) and --code-string (accent-80, ~3.62:1). All three are bumped
+   * to the next step that clears 4.5:1; see task-7-report.md for the
+   * measured numbers. --code-fg, --code-keyword, --code-function and
+   * --code-number already passed and are unchanged. */
   --code-bg: var(--ink-05);
   --code-fg: var(--ink-90);
-  --code-comment: var(--ink-40);
-  --code-punctuation: var(--ink-60);
+  --code-comment: var(--ink-70);
+  --code-punctuation: var(--ink-80);
   --code-keyword: var(--accent);
-  --code-string: var(--accent-80);
+  --code-string: rgba(var(--accent-rgb), 0.95);
   --code-function: var(--ink-90);
   --code-number: var(--ink-70);
 

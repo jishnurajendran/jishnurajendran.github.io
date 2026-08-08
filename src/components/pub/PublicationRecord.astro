@@ -34,7 +34,7 @@ const doiLabel = isThesis ? "Thesis record" : "DOI";
 
 const arxivHref = pub.arxiv ? `https://arxiv.org/abs/${pub.arxiv}` : undefined;
 
-const bibtex = toBibtex(pub);
+const bibtex = toBibtex(pub, pub.citeKey ?? entry.id);
 const bibtexId = `bibtex-${entry.id.replace(/[^a-z0-9]/gi, "-")}`;
 
 // Task 8 fix (deferred-minor T5): was named renderAuthor but returns a

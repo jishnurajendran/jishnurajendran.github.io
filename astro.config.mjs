@@ -8,7 +8,14 @@ import remarkMath from 'remark-math';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://jishnurajendran.github.io',
-  integrations: [mdx(), sitemap()],
+  integrations: [
+    mdx(),
+    sitemap({
+      // /styleguide is a spec'd internal verification page, not a public
+      // deliverable — keep the route working but keep it out of search.
+      filter: (page) => !page.endsWith('/styleguide/'),
+    }),
+  ],
   markdown: {
     remarkPlugins: [remarkMath],
     rehypePlugins: [rehypeKatex],

@@ -15,19 +15,14 @@ function isThesis(pub: Pub): boolean {
   return pub.abbr === "UNICT" || /universit/i.test(pub.venue);
 }
 
-function firstAuthorSurname(pub: Pub): string {
-  const first = pub.authors[0] ?? "unknown";
-  const surname = first.split(",")[0]?.trim() ?? first;
-  return surname
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9]/g, "");
-}
-
-export function bibtexKey(pub: Pub): string {
-  return `${firstAuthorSurname(pub)}_${pub.year}`;
-}
+// Historical note: keys used to be derived as `${firstAuthorSurname}_${year}`,
+// which produced keys like `giannelli_2022` that don't match the keys in the
+// author's pre-existing legacy/_bibliography/papers.bib (e.g. `Giannelli2022`).
+// Since nothing has ever been published referencing the generated keys, and
+// the content collection's entry id is literally the legacy .bib key (each
+// publication's JSON filename is named after it, e.g. Giannelli2022.json),
+// we key off the collection entry id so generated BibTeX matches the
+// author's own LaTeX documents and any collaborator's bibliography.
 
 function escapeBrace(value: string): string {
   return value.replace(/([{}])/g, "\\$1");
@@ -72,11 +67,28 @@ const PRECOMPOSED_TO_LATEX: Record<string, string> = {
   "Å": "{\\AA}",
 };
 
+// Punctuation with no direct 7-bit ASCII/LaTeX-source representation.
+// These are handled separately from PRECOMPOSED_TO_LATEX because they are
+// not letters and never carry combining marks.
+const PUNCTUATION_TO_LATEX: Record<string, string> = {
+  "–": "--", // en dash
+  "—": "---", // em dash
+  "‘": "`", // left single quotation mark
+  "’": "'", // right single quotation mark
+  "“": "``", // left double quotation mark
+  "”": "''", // right double quotation mark
+  " ": "~", // non-breaking space -> LaTeX's own non-breaking space
+};
+
 function escapeLatexUnicode(value: string): string {
   let out = "";
   for (const grapheme of value.normalize("NFD")) {
     if (PRECOMPOSED_TO_LATEX[grapheme]) {
       out += PRECOMPOSED_TO_LATEX[grapheme];
+      continue;
+    }
+    if (PUNCTUATION_TO_LATEX[grapheme]) {
+      out += PUNCTUATION_TO_LATEX[grapheme];
       continue;
     }
     out += grapheme;
@@ -102,11 +114,14 @@ function escapeLatexUnicode(value: string): string {
 
 function field(name: string, value: string | undefined): string | null {
   if (!value) return null;
-  return `  ${name} = {${escapeBrace(escapeLatexUnicode(value))}}`;
+  // escapeBrace must run BEFORE escapeLatexUnicode: escapeLatexUnicode emits
+  // LaTeX accent macros that legitimately contain braces (e.g. `\`{\i}`).
+  // Running escapeBrace second would backslash-escape those braces too,
+  // producing invalid LaTeX like `\`\{i\}`.
+  return `  ${name} = {${escapeLatexUnicode(escapeBrace(value))}}`;
 }
 
-export function toBibtex(pub: Pub): string {
-  const key = bibtexKey(pub);
+export function toBibtex(pub: Pub, key: string): string {
   const authorField = pub.authors.join(" and ");
 
   const fields: (string | null)[] = [field("author", authorField), field("title", pub.title)];
@@ -114,7 +129,9 @@ export function toBibtex(pub: Pub): string {
   if (isThesis(pub)) {
     fields.push(field("school", pub.venue), field("year", String(pub.year)));
     if (pub.month) fields.push(field("month", pub.month));
-    if (pub.doi) fields.push(field("doi", pub.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//, "")));
+    // The legacy .bib mislabels this handle.net persistent link as `doi`;
+    // it is not a DOI. Emit it as `url`, which is also what pub.url already
+    // points to for the thesis record.
     if (pub.url) fields.push(field("url", pub.url));
     const body = fields.filter(Boolean).join(",\n");
     return `@phdthesis{${key},\n${body}\n}`;

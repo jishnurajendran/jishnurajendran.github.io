@@ -18,5 +18,6 @@
   "abstract": "Magnus expansion is used to identify effective Hamiltonians describing the coarse-grained dynamics of more complex problems. Here, we apply this method to a two-level system driven by an and AC field. We derive Stark and Bloch-Siegert shifs of both diagonal and off-diagonal entries of the Hamiltonian as a result of coarse-graining only.",
   "abbr": "Il Nuovo Cimento",
   "selected": false,
-  "url": "https://doi.org/10.1393/ncc/i2022-22173-9"
+  "url": "https://doi.org/10.1393/ncc/i2022-22173-9",
+  "citeKey": "Macri2022"
 }

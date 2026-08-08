@@ -82,7 +82,7 @@ const repos = await Promise.all(repositories.github_repos.map((r: string) => fet
               rel="noopener"
               target="_blank"
             >
-              <h3 class="repo-card__name">{repo.fullName}</h3>
+              <h2 class="repo-card__name">{repo.fullName}</h2>
               <p class="repo-card__description">
                 {repo.description ?? "No description available."}
               </p>

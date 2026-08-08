@@ -49,5 +49,22 @@ const { title, description, redirect } = entry.data;
     .project-detail__body {
       line-height: var(--lh-relaxed);
     }
+
+    /* Restore list markers/indent stripped by the global reset
+       (src/styles/reset.css sets list-style: none globally) so author
+       prose lists render as real bulleted/numbered lists. */
+    .project-detail__body :global(ul) {
+      list-style: disc;
+      padding-inline-start: 1.5em;
+    }
+
+    .project-detail__body :global(ol) {
+      list-style: decimal;
+      padding-inline-start: 1.5em;
+    }
+
+    .project-detail__body :global(li) {
+      margin-bottom: var(--space-2);
+    }
   </style>
 </Base>

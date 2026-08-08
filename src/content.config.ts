@@ -28,6 +28,11 @@ const publications = defineCollection({
     selected: z.boolean().default(false),
     url: z.string().optional(),
     preview: z.string().optional(),
+    // Legacy `_bibliography/papers.bib` cite key (e.g. "Giannelli2022").
+    // The glob loader lowercases entry.id, which breaks case-sensitive
+    // parity with the author's existing LaTeX documents, so the exact key
+    // is carried explicitly in each publication's data instead.
+    citeKey: z.string().optional(),
   }),
 });
 

@@ -114,6 +114,25 @@ const formattedDate = new Intl.DateTimeFormat("en-GB", {
     margin-bottom: var(--space-5);
   }
 
+  /* The global reset (src/styles/reset.css) sets `list-style: none` on all
+     lists so components can build their own bullet-free nav/card lists.
+     Author prose that uses a real <ul>/<ol> (e.g. a numbered list of rules)
+     needs that restored, or it silently collapses into unnumbered
+     run-on lines. */
+  .post-content :global(ul) {
+    list-style: disc;
+    padding-inline-start: 1.5em;
+  }
+
+  .post-content :global(ol) {
+    list-style: decimal;
+    padding-inline-start: 1.5em;
+  }
+
+  .post-content :global(li) {
+    margin-bottom: var(--space-2);
+  }
+
   .post-content :global(h2) {
     margin-top: var(--space-8);
     margin-bottom: var(--space-4);

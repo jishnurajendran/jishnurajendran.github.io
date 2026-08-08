@@ -22,7 +22,9 @@ export interface HeroScene {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- see three-shim.d.ts
 function readColorToken(name: string): any {
   const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  const c = new THREE.Color(raw || "#000000");
+  // Fallback must stay on-palette (Constraint 1): --ink, not an arbitrary
+  // hardcoded black, in case a token fails to resolve.
+  const c = new THREE.Color(raw || "#292919");
   return new THREE.Vector3(c.r, c.g, c.b);
 }
 

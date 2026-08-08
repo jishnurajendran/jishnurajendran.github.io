@@ -25,7 +25,7 @@ const isExternal = Boolean(redirect);
     rel={isExternal ? "noopener" : undefined}
     target={isExternal ? "_blank" : undefined}
   >
-    <h3 class="project-card__title">{title}</h3>
+    <h2 class="project-card__title">{title}</h2>
     {description && <p class="project-card__description">{description}</p>}
     {category && <p class="project-card__category">{category}</p>}
   </a>

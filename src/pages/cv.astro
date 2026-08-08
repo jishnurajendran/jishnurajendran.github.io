@@ -1,8 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import { getCollection } from "astro:content";
-import yaml from "js-yaml";
-import rawCv from "../content/cv.yml?raw";
+import cvJson from "../content/cv.json";
 
 interface Education {
   institution?: string;
@@ -33,7 +32,7 @@ interface CvData {
   skills?: unknown[];
 }
 
-const cv = yaml.load(rawCv) as CvData;
+const cv = cvJson as unknown as CvData;
 
 /** Empty/whitespace/undefined -> nothing. Never renders a placeholder string. */
 const has = (v: unknown): v is string | number =>

@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import ReadingProgress from "../../components/post/ReadingProgress.astro";
 import { getCollection } from "astro:content";
 
 const posts = (await getCollection("posts")).sort(
@@ -10,8 +11,9 @@ const formatDate = (d: Date) =>
   new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(d);
 ---
 
-<Base title="Blog" description="Notes on quantum computation, open quantum systems, and device theory.">
-  <section class="blog-index">
+<Base title="Blog" description="Notes on quantum computation, open quantum systems, and whatever else is on the bench.">
+  <ReadingProgress targetId="blog-index" />
+  <section class="blog-index" id="blog-index">
     <header class="blog-index__header">
       <h1>Blog</h1>
       <p>Notes on quantum computation, open quantum systems, and whatever else is on the bench.</p>

@@ -1,5 +1,6 @@
 ---
 import Base from "../../../../layouts/Base.astro";
+import ReadingProgress from "../../../../components/post/ReadingProgress.astro";
 import { getCollection } from "astro:content";
 
 export async function getStaticPaths() {
@@ -42,7 +43,8 @@ const formatDate = (d: Date) =>
 ---
 
 <Base title={`Tag: ${label}`} description={`Posts tagged ${label}.`}>
-  <section class="tag-page">
+  <ReadingProgress targetId="tag-page" />
+  <section class="tag-page" id="tag-page">
     <p class="tag-page__back"><a href="/blog/">&larr; All posts</a></p>
     <h1>#{label}</h1>
     <ul class="tag-page__list">

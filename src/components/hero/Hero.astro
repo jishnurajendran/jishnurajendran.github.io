@@ -1,9 +1,7 @@
 ---
 /**
- * STUB — owned by Task 4 (hero + WebGL). Task 2 lands this only so that
- * Task 6's index.astro has something to import against a frozen contract.
- * Do not add motion or canvas logic here; Task 4 replaces this body in
- * place without changing the Props signature below.
+ * Hero — intro sequence + WebGL phase-field canvas.
+ * Props signature is FROZEN (Task 2 stub contract) — do not change it.
  */
 interface Props {
   name: string;
@@ -13,30 +11,197 @@ interface Props {
 const { name, roles } = Astro.props;
 ---
 
-<section class="hero-stub">
-  <h1>{name}</h1>
-  <ul>
-    {roles.map((role) => <li>{role}</li>)}
-  </ul>
+<section class="hero" id="hero" aria-label="Introduction">
+  <div class="hero-canvas-frame" id="hero-canvas-frame">
+    <img
+      id="hero-poster"
+      class="hero-poster"
+      src="/img/hero-poster.webp"
+      alt=""
+      role="presentation"
+      fetchpriority="high"
+      decoding="async"
+      width="1600"
+      height="1000"
+    />
+    <div id="hero-canvas-mount" class="hero-canvas-mount" aria-hidden="true"></div>
+  </div>
+
+  <div class="hero-content">
+    <h1 class="hero-name" id="hero-name">{name}</h1>
+    <ul class="hero-roles" id="hero-roles">
+      {roles.map((role) => <li class="hero-role">{role}</li>)}
+    </ul>
+  </div>
+
+  <button type="button" class="hero-skip" id="hero-skip">Skip intro</button>
 </section>
 
 <style>
-  .hero-stub {
-    padding: var(--space-section) var(--space-gutter);
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    background: var(--cream);
+    padding: var(--space-gutter);
+    padding-bottom: var(--space-9);
   }
 
-  .hero-stub h1 {
+  /* Fixed aspect box reserved up front from the poster's intrinsic
+   * width/height attributes — the canvas that mounts later is absolutely
+   * positioned inside this exact box, so its arrival causes zero CLS. */
+  .hero-canvas-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: var(--z-base);
+  }
+
+  .hero-poster,
+  .hero-canvas-mount {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero-canvas-mount {
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: var(--z-content);
+  }
+
+  .hero-name {
     font-family: var(--font-display);
     font-size: var(--fs-hero);
     line-height: var(--lh-tight);
+    letter-spacing: var(--ls-tight);
+    color: var(--ink);
+    margin: 0;
+    /* Masked ink-on-cream reveal target; clip-path is animated by the intro
+     * script. inset(0% 0% 0% 0%) === fully visible (not "hidden"), so the
+     * *closed* state is expressed explicitly below and only touched by JS
+     * when motion is enabled. */
+    clip-path: inset(0 0 0 0);
   }
 
-  .hero-stub ul {
-    margin-top: var(--space-4);
+  .hero-roles {
+    list-style: none;
+    margin: var(--space-4) 0 0;
+    padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-4);
-    color: var(--color-muted);
+    gap: var(--space-4) var(--space-6);
+    font-family: var(--font-text);
     font-size: var(--fs-body-lg);
+    color: var(--color-muted);
+  }
+
+  .hero-role {
+    opacity: 1;
+  }
+
+  .hero-skip {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    z-index: var(--z-overlay);
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    background: none;
+    border: var(--border-width) solid var(--color-border-strong);
+    color: var(--color-fg);
+    padding: var(--space-2) var(--space-3);
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--ease-out-expo);
+  }
+
+  .hero-skip.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-skip {
+      display: none;
+    }
   }
 </style>
+
+<script>
+  import { gsap } from "gsap";
+  import { splitText } from "../../scripts/motion/split";
+  import { mountHeroCanvas } from "../../scripts/webgl/init";
+
+  const SESSION_KEY = "hero-intro-seen";
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const nameEl = document.getElementById("hero-name") as HTMLElement | null;
+  const rolesEl = document.getElementById("hero-roles");
+  const roleItems = rolesEl ? Array.from(rolesEl.querySelectorAll(".hero-role")) : [];
+  const skipBtn = document.getElementById("hero-skip");
+  const canvasMount = document.getElementById("hero-canvas-mount");
+  const posterImg = document.getElementById("hero-poster") as HTMLImageElement | null;
+
+  function runIntro() {
+    if (!nameEl) return;
+
+    const alreadySeen = sessionStorage.getItem(SESSION_KEY) === "1";
+
+    if (prefersReducedMotion || alreadySeen) {
+      // End state immediately: fully visible name/roles, no mask, no stagger.
+      gsap.set(nameEl, { clipPath: "inset(0 0 0 0)" });
+      gsap.set(roleItems, { opacity: 1, y: 0 });
+      sessionStorage.setItem(SESSION_KEY, "1");
+      return;
+    }
+
+    sessionStorage.setItem(SESSION_KEY, "1");
+
+    const split = splitText(nameEl, { type: "lines" });
+    gsap.set(nameEl, { clipPath: "inset(0 0 100% 0)" });
+    gsap.set(roleItems, { opacity: 0, y: 16 });
+
+    if (skipBtn) skipBtn.classList.add("is-visible");
+
+    const tl = gsap.timeline({
+      defaults: { ease: "expo.out" },
+      onComplete: () => {
+        split.cleanup();
+        skipBtn?.classList.remove("is-visible");
+      },
+    });
+
+    tl.to(nameEl, { clipPath: "inset(0 0 0% 0)", duration: 1.1 })
+      .to(roleItems, { opacity: 1, y: 0, duration: 0.6, stagger: 0.08 }, "-=0.5");
+
+    const skip = () => {
+      tl.progress(1);
+    };
+    skipBtn?.addEventListener("click", skip, { once: true });
+  }
+
+  runIntro();
+
+  async function mountCanvas() {
+    if (!canvasMount || !posterImg) return;
+    // Wait for layout to settle so the frame has real dimensions before the
+    // canvas measures its container.
+    await new Promise((r) => requestAnimationFrame(() => r(undefined)));
+    await mountHeroCanvas(canvasMount, posterImg);
+  }
+
+  mountCanvas();
+</script>

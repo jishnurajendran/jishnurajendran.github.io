@@ -131,29 +131,51 @@ export const fragmentShader = /* glsl */ `
 
     // Interference fringes: moderate frequency sine of the combined phase
     // fields reads as fine banding (interferometer stripes, a precessing
-    // Bloch vector's trace) without collapsing into a maze/topographic map.
+    // Bloch vector's trace) at a readable scale, layered on top of the
+    // structural mass below rather than replacing it.
     float phase = n1 * 1.6 + n2 * 0.8;
-    float fringes = sin(phase * 4.2 + n1 * 1.2);
+    float fringes = sin(phase * 5.5 + n1 * 1.2);
 
-    // A slower field modulates depth/luminosity so fringes sit inside soft
-    // tonal layers — reads as depth rather than a flat print pattern.
-    float depthField = 0.5 + 0.5 * fbm(warp * 0.45 + vec3(0.0, 0.0, t * 0.3));
+    // Slow field = the compositional mass (where the dark passages and
+    // bright passages sit). This is what carries structure, not the fringes.
+    float mass = 0.5 + 0.5 * fbm(warp * 0.42 + vec3(0.0, 0.0, t * 0.3));
 
-    // Continuous (non-thresholded) grayscale mix: fringes contribute a soft
-    // +/- luminance wobble around a mid-gray anchored by the depth field, so
-    // the result is graded mid-tones rather than near-binary ink/cream
-    // regions. Amplitude is deliberately restrained (Renaissance-restrained,
-    // not high-contrast) — most of the canvas should sit in the middle of
-    // the ink<->cream range.
-    float luminance = clamp(depthField * 0.55 + fringes * 0.22 + 0.15, 0.0, 1.0);
+    // Directional "light": a single off-center source biases one region of
+    // the canvas bright, giving a focal point and an implied direction of
+    // light instead of a uniform field (Renaissance chiaroscuro composition,
+    // not edge-to-edge texture).
+    vec2 lightPos = vec2(-0.32, 0.22) * vec2(aspect, 1.0);
+    float lightDist = length(p - lightPos);
+    float light = smoothstep(1.15, 0.0, lightDist) * 0.55;
+
+    // Combine mass + fine fringe detail + directional light into one field,
+    // still in a soft/continuous (non-binary) form.
+    float field = mass * 0.68 + fringes * 0.19 + light;
+
+    // Contrast curve: stretches the field toward genuine ink darks and
+    // genuine cream highlights while keeping the transition zone smooth —
+    // chiaroscuro (high range, soft gradient) rather than either a flat
+    // mid-gray wash or a hard binary threshold. The fine fringe detail
+    // rides inside this transition band, which is where it stays legible
+    // as banding instead of disappearing into flat gray or a hard edge.
+    float luminance = smoothstep(0.28, 0.78, field);
+    // Let the brightest light passages truly reach cream and the deepest
+    // mass truly reach ink, without clipping the mid transition.
+    luminance = pow(luminance, 0.85);
+
     vec3 duotone = mix(uCream, uInk, luminance);
 
-    float glint = smoothstep(0.9, 1.0, luminance) * pointerField * 1.1;
-    vec3 color = mix(duotone, uAccent, clamp(glint, 0.0, 0.35));
+    // Accent restricted to a small, genuinely local glint right at the
+    // pointer position on already-bright ground — not a broad smoothstep
+    // over general highlights, which was leaking a green cast across large
+    // areas of the frame in the previous pass.
+    float localPointer = smoothstep(0.12, 0.0, distToPointer);
+    float glint = localPointer * smoothstep(0.75, 1.0, luminance);
+    vec3 color = mix(duotone, uAccent, clamp(glint * 0.5, 0.0, 0.3));
 
     // Gentle vignette toward the canvas edges keeps focus centered, echoing
     // a framed composition rather than an edge-to-edge effect.
-    float vignette = smoothstep(1.05, 0.1, length(uv - 0.5));
+    float vignette = smoothstep(1.1, 0.15, length(uv - 0.5));
     color = mix(uCream, color, vignette);
 
     gl_FragColor = vec4(color, 1.0);

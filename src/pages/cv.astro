@@ -1,0 +1,217 @@
+---
+import Base from "../layouts/Base.astro";
+import { getCollection } from "astro:content";
+import cvJson from "../content/cv.json";
+
+interface Education {
+  institution?: string;
+  department?: string;
+  degree?: string;
+  thesis?: string;
+  year?: number | string;
+  start_year?: string;
+}
+
+interface Employment {
+  organization?: string;
+  role?: string;
+  location?: string;
+  start_date?: string;
+  end_date?: string;
+}
+
+interface CvData {
+  name?: string;
+  education?: Education[];
+  employment?: Employment[];
+  grants?: unknown[];
+  awards?: unknown[];
+  teaching?: unknown[];
+  talks?: unknown[];
+  service?: unknown[];
+  skills?: unknown[];
+}
+
+const cv = cvJson as unknown as CvData;
+
+/** Empty/whitespace/undefined -> nothing. Never renders a placeholder string. */
+const has = (v: unknown): v is string | number =>
+  v !== undefined && v !== null && String(v).trim() !== "";
+
+const publications = (await getCollection("publications")).sort((a, b) => b.data.year - a.data.year);
+
+const employmentRange = (e: Employment) => {
+  const start = has(e.start_date) ? e.start_date : "";
+  const end = has(e.end_date) ? e.end_date : has(e.start_date) ? "present" : "";
+  if (!start && !end) return "";
+  return `${start} – ${end}`.trim();
+};
+
+const simpleListSections: Array<{ key: string; label: string; items: string[] }> = [
+  { key: "grants", label: "Grants", items: (cv.grants as string[] | undefined) ?? [] },
+  { key: "awards", label: "Awards", items: (cv.awards as string[] | undefined) ?? [] },
+  { key: "talks", label: "Talks", items: (cv.talks as string[] | undefined) ?? [] },
+  { key: "teaching", label: "Teaching", items: (cv.teaching as string[] | undefined) ?? [] },
+  { key: "service", label: "Service", items: (cv.service as string[] | undefined) ?? [] },
+].filter((s) => s.items.length > 0);
+---
+
+<Base title="Curriculum Vitae">
+  <article class="cv">
+    <header class="cv__header">
+      <h1 class="cv__name">{cv.name}</h1>
+    </header>
+
+    {
+      cv.education && cv.education.length > 0 && (
+        <section class="cv__section" aria-labelledby="cv-education">
+          <h2 id="cv-education">Education</h2>
+          <ul class="cv__list">
+            {cv.education.map((ed) => (
+              <li class="cv__entry">
+                <div class="cv__entry-head">
+                  <span class="cv__entry-title">
+                    {has(ed.degree) && <strong>{ed.degree}</strong>}
+                    {has(ed.institution) && <>{has(ed.degree) ? ", " : ""}{ed.institution}</>}
+                  </span>
+                  {has(ed.year) && <span class="cv__entry-date">{ed.start_year ? `${ed.start_year}–` : ""}{ed.year}</span>}
+                </div>
+                {has(ed.department) && <p class="cv__entry-detail">{ed.department}</p>}
+                {has(ed.thesis) && <p class="cv__entry-detail">Thesis: &ldquo;{ed.thesis}&rdquo;</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      cv.employment && cv.employment.length > 0 && (
+        <section class="cv__section" aria-labelledby="cv-employment">
+          <h2 id="cv-employment">Employment</h2>
+          <ul class="cv__list">
+            {cv.employment.map((job) => (
+              <li class="cv__entry">
+                <div class="cv__entry-head">
+                  <span class="cv__entry-title">
+                    {has(job.role) && <strong>{job.role}</strong>}
+                    {has(job.organization) && <>{has(job.role) ? ", " : ""}{job.organization}</>}
+                  </span>
+                  {has(employmentRange(job)) && <span class="cv__entry-date">{employmentRange(job)}</span>}
+                </div>
+                {has(job.location) && <p class="cv__entry-detail">{job.location}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <section class="cv__section" aria-labelledby="cv-publications">
+      <h2 id="cv-publications">Publications</h2>
+      <ul class="cv__list cv__list--publications">
+        {
+          publications.map((pub) => (
+            <li class="cv__entry">
+              <p class="cv__pub-title">{pub.data.title}</p>
+              <p class="cv__entry-detail">
+                {pub.data.authors.join(", ")} — {pub.data.venue}, {pub.data.year}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {
+      simpleListSections.map((section) => (
+        <section class="cv__section" aria-labelledby={`cv-${section.key}`}>
+          <h2 id={`cv-${section.key}`}>{section.label}</h2>
+          <ul class="cv__list">
+            {section.items.map((item) => (
+              <li class="cv__entry">{item}</li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </article>
+</Base>
+
+<style>
+  .cv {
+    max-width: var(--max-width-content);
+    margin-inline: auto;
+    padding-block: var(--space-section);
+    padding-inline: var(--space-gutter);
+  }
+
+  .cv__header {
+    margin-bottom: var(--space-8);
+    border-bottom: var(--border-width) solid var(--color-border-strong);
+    padding-bottom: var(--space-5);
+  }
+
+  .cv__name {
+    font-family: var(--font-display);
+    font-size: var(--fs-display-lg);
+  }
+
+  .cv__section {
+    margin-bottom: var(--space-8);
+  }
+
+  .cv__section h2 {
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-widest);
+    color: var(--color-muted);
+    margin-bottom: var(--space-5);
+    border-bottom: var(--border-width) solid var(--color-border);
+    padding-bottom: var(--space-2);
+  }
+
+  .cv__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .cv__entry-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3);
+    font-size: var(--fs-body-md);
+  }
+
+  .cv__entry-date {
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--fs-body-sm);
+    white-space: nowrap;
+  }
+
+  .cv__entry-detail {
+    color: var(--color-muted);
+    font-size: var(--fs-body-sm);
+    margin-top: var(--space-1);
+  }
+
+  .cv__pub-title {
+    font-weight: var(--fw-medium);
+  }
+
+  @media print {
+    .cv {
+      padding: 0;
+      max-width: 100%;
+    }
+
+    :global(body) {
+      background: var(--cream);
+      color: var(--ink);
+    }
+  }
+</style>

@@ -1,0 +1,61 @@
+---
+/**
+ * Closing exhibit: contact. Links reuse the same socials.json Task 2 wires
+ * into the footer — no new addresses invented here.
+ */
+import socials from "../../data/socials.json";
+
+const scholarUrl = `https://scholar.google.com/citations?user=${socials.scholar_userid}`;
+const orcidUrl = `https://orcid.org/${socials.orcid_id}`;
+---
+
+<div class="contact">
+  <h2 class="contact__eyebrow" data-reveal="fade">Get in touch</h2>
+  <p class="contact__lead" data-reveal="rise">
+    <a href={`mailto:${socials.email}`}>{socials.email}</a>
+  </p>
+  <ul class="contact__links" data-reveal-stagger="0.05">
+    <li data-reveal="rise"><a href={`https://github.com/${socials.github_username}`}>GitHub</a></li>
+    <li data-reveal="rise"><a href={orcidUrl}>ORCID</a></li>
+    <li data-reveal="rise"><a href={scholarUrl}>Google Scholar</a></li>
+    <li data-reveal="rise"><a href="/cv">Curriculum Vitae</a></li>
+  </ul>
+</div>
+
+<style>
+  .contact__eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-widest);
+    color: var(--color-muted);
+    margin-bottom: var(--space-5);
+  }
+
+  .contact__lead {
+    font-family: var(--font-display);
+    font-size: var(--fs-display-md);
+    margin-bottom: var(--space-6);
+  }
+
+  .contact__lead a {
+    color: var(--color-fg);
+  }
+
+  .contact__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-6);
+    font-size: var(--fs-body-md);
+  }
+
+  .contact__links a {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .contact__links a:hover {
+    color: var(--color-link-hover);
+  }
+</style>

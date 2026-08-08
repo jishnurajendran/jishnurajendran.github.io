@@ -1,0 +1,90 @@
+---
+/**
+ * The 13 expertise items from about.md, verbatim, as a staggered grid with
+ * character-level kinetic typography on scroll-in. Constraint 2 (no
+ * char-splitting) does NOT apply here — it governs publications/projects
+ * only; PLAN.md names the expertise list as a legitimate splitText() use.
+ *
+ * Base layer is plain data-reveal-stagger/rise so the grid is fully usable
+ * with zero JS or under reduced motion (motion.ts's hard gate snaps these
+ * to end state immediately, and Cursor/split.ts scripts below additionally
+ * self-check reduced-motion before ever calling splitText).
+ */
+import { about } from "./aboutContent";
+---
+
+<div class="expertise">
+  <h2 class="expertise__eyebrow" data-reveal="fade">Expertise</h2>
+  <ul class="expertise__grid" data-reveal-stagger="0.05">
+    {
+      about.expertise.map((item) => (
+        <li class="expertise__item" data-reveal="rise" data-expertise-word>
+          {item}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  import { splitText } from "../../scripts/motion/split";
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (!reduced) {
+    const items = document.querySelectorAll<HTMLElement>("[data-expertise-word]");
+    items.forEach((item) => {
+      const split = splitText(item, { type: "words" });
+      if (split.words.length === 0) return;
+      gsap.set(split.words, { yPercent: 120, opacity: 0 });
+      ScrollTrigger.create({
+        trigger: item,
+        start: "top 88%",
+        onEnter: () => {
+          gsap.to(split.words, {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.6,
+            ease: "expo.out",
+            stagger: 0.03,
+          });
+        },
+        once: true,
+      });
+    });
+  }
+</script>
+
+<style>
+  .expertise__eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-widest);
+    color: var(--color-muted);
+    margin-bottom: var(--space-6);
+  }
+
+  .expertise__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: var(--space-5) var(--space-7);
+  }
+
+  .expertise__item {
+    font-family: var(--font-display);
+    font-size: var(--fs-display-sm);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--ls-tight);
+    overflow: hidden;
+  }
+
+  .expertise__item :global(.word) {
+    display: inline-block;
+    will-change: transform, opacity;
+  }
+</style>

@@ -27,6 +27,7 @@ export async function GET(context: APIContext) {
         categories: tags,
       };
     }),
-    customData: `<language>en-gb</language>`,
+    xmlns: { atom: "http://www.w3.org/2005/Atom" },
+    customData: `<language>en-gb</language><atom:link href="https://jishnurajendran.github.io/rss.xml" rel="self" type="application/rss+xml"/>`,
   });
 }

@@ -125,23 +125,35 @@ export const fragmentShader = /* glsl */ `
     float distToPointer = length(p - pointerOffset);
     float pointerField = exp(-distToPointer * 2.2) * 0.35;
 
-    vec3 warp = vec3(p * 1.4, t);
+    vec3 warp = vec3(p * 1.1, t);
     float n1 = fbm(warp + vec3(pointerField, -pointerField, 0.0));
-    float n2 = fbm(warp * 1.9 + vec3(5.2, 1.3, t * 0.6));
+    float n2 = fbm(warp * 1.6 + vec3(5.2, 1.3, t * 0.6));
 
-    // Interference-fringe-like banding from combining two phase fields.
-    float phase = n1 * 2.2 + n2 * 1.0;
-    float bands = 0.5 + 0.5 * sin(phase * 3.14159);
+    // Interference fringes: moderate frequency sine of the combined phase
+    // fields reads as fine banding (interferometer stripes, a precessing
+    // Bloch vector's trace) without collapsing into a maze/topographic map.
+    float phase = n1 * 1.6 + n2 * 0.8;
+    float fringes = sin(phase * 4.2 + n1 * 1.2);
 
-    // Duotone map: cream dominant, ink as restrained linework — a gallery
-    // wash rather than a heavy inkblot. Narrow the ink band to its crest.
-    vec3 duotone = mix(uCream, uInk, smoothstep(0.55, 0.92, bands));
-    float glint = smoothstep(0.9, 1.0, bands) * pointerField * 1.4;
-    vec3 color = mix(duotone, uAccent, clamp(glint, 0.0, 0.45));
+    // A slower field modulates depth/luminosity so fringes sit inside soft
+    // tonal layers — reads as depth rather than a flat print pattern.
+    float depthField = 0.5 + 0.5 * fbm(warp * 0.45 + vec3(0.0, 0.0, t * 0.3));
+
+    // Continuous (non-thresholded) grayscale mix: fringes contribute a soft
+    // +/- luminance wobble around a mid-gray anchored by the depth field, so
+    // the result is graded mid-tones rather than near-binary ink/cream
+    // regions. Amplitude is deliberately restrained (Renaissance-restrained,
+    // not high-contrast) — most of the canvas should sit in the middle of
+    // the ink<->cream range.
+    float luminance = clamp(depthField * 0.55 + fringes * 0.22 + 0.15, 0.0, 1.0);
+    vec3 duotone = mix(uCream, uInk, luminance);
+
+    float glint = smoothstep(0.9, 1.0, luminance) * pointerField * 1.1;
+    vec3 color = mix(duotone, uAccent, clamp(glint, 0.0, 0.35));
 
     // Gentle vignette toward the canvas edges keeps focus centered, echoing
     // a framed composition rather than an edge-to-edge effect.
-    float vignette = smoothstep(0.85, 0.2, length(uv - 0.5));
+    float vignette = smoothstep(1.05, 0.1, length(uv - 0.5));
     color = mix(uCream, color, vignette);
 
     gl_FragColor = vec4(color, 1.0);

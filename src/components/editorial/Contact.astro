@@ -12,7 +12,7 @@ const orcidUrl = `https://orcid.org/${socials.orcid_id}`;
 <div class="contact">
   <h2 class="contact__eyebrow" data-reveal="fade">Get in touch</h2>
   <p class="contact__lead" data-reveal="rise">
-    <a href={`mailto:${socials.email}`}>{socials.email}</a>
+    <a href={`mailto:${socials.email}`} data-magnetic data-magnetic-strength="0.35">{socials.email}</a>
   </p>
   <ul class="contact__links" data-reveal-stagger="0.05">
     <li data-reveal="rise"><a href={`https://github.com/${socials.github_username}`}>GitHub</a></li>
@@ -49,14 +49,13 @@ const orcidUrl = `https://orcid.org/${socials.orcid_id}`;
     border: var(--border-width) solid var(--cream-40);
     border-radius: var(--radius-pill);
     background: var(--cream-10);
+    will-change: transform;
     transition:
-      transform var(--duration-fast) var(--ease-out-expo),
       border-color var(--duration-fast) var(--ease-out-expo),
       background-color var(--duration-fast) var(--ease-out-expo);
   }
 
   .contact__lead a:hover {
-    transform: translateY(-2px);
     border-color: var(--cream);
     background: var(--cream-20);
   }

@@ -25,6 +25,7 @@ const { name, roles } = Astro.props;
       height="1000"
     />
     <div id="hero-canvas-mount" class="hero-canvas-mount" aria-hidden="true"></div>
+    <div class="hero-scrim" aria-hidden="true"></div>
   </div>
 
   <div class="hero-content">
@@ -74,6 +75,28 @@ const { name, roles } = Astro.props;
     pointer-events: none;
   }
 
+  /* Constraint 1/8 fix (Task 8): the WebGL phase field's dark passages can
+   * land directly under the name/role text as the shader animates, and the
+   * static poster has the same risk in its darkest region. A token-derived
+   * cream scrim sits between canvas and text so ink-on-cream contrast holds
+   * at every frame, not just the frame each per-task review happened to see.
+   * Feathered from transparent (top) to --cream-80 well before the text
+   * baseline, then a flat --cream-80 floor under the whole content block —
+   * measured at >=8.6:1 against a fully black backdrop, see task-8-report.md. */
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      var(--cream-80) 0%,
+      var(--cream-80) 62%,
+      var(--cream-60) 74%,
+      var(--cream-20) 86%,
+      transparent 100%
+    );
+  }
+
   .hero-content {
     position: relative;
     z-index: var(--z-content);
@@ -86,6 +109,11 @@ const { name, roles } = Astro.props;
     letter-spacing: var(--ls-tight);
     color: var(--ink);
     margin: 0;
+    /* Belt-and-braces with the scrim: a soft cream halo so the glyph edges
+     * stay legible even during the scrim's feathered transition band. */
+    text-shadow:
+      0 0 0.4em var(--cream-80),
+      0 0 0.9em var(--cream-60);
     /* Masked ink-on-cream reveal target; clip-path is animated by the intro
      * script. inset(0% 0% 0% 0%) === fully visible (not "hidden"), so the
      * *closed* state is expressed explicitly below and only touched by JS
@@ -103,6 +131,9 @@ const { name, roles } = Astro.props;
     font-family: var(--font-text);
     font-size: var(--fs-body-lg);
     color: var(--color-muted);
+    text-shadow:
+      0 0 0.4em var(--cream-80),
+      0 0 0.9em var(--cream-60);
   }
 
   .hero-role {

@@ -71,14 +71,21 @@
    * to the next step that clears 4.5:1; see task-7-report.md for the
    * measured numbers. --code-fg, --code-keyword, --code-function and
    * --code-number already passed and are unchanged. */
+  /* Task 8 fix (deferred-minor T7): the round-1 AA bump pushed --code-punctuation
+   * to ink-80 (~6.92:1) while --code-number stayed at ink-70 (~5.10:1),
+   * inverting the intended visual hierarchy (punctuation should recede below
+   * numeric literals, not outrank them). Bringing --code-punctuation down to
+   * ink-75 restores punctuation < number while staying clear of the ink-70
+   * AA floor already measured for this stack (5.10:1 at ink-70; ink-75 is a
+   * heavier, still-passing weight in between). */
   --code-bg: var(--ink-05);
   --code-fg: var(--ink-90);
   --code-comment: var(--ink-70);
-  --code-punctuation: var(--ink-80);
+  --code-punctuation: rgba(var(--ink-rgb), 0.75);
   --code-keyword: var(--accent);
   --code-string: rgba(var(--accent-rgb), 0.95);
   --code-function: var(--ink-90);
-  --code-number: var(--ink-70);
+  --code-number: var(--ink-80);
 
   /* ---------------------------------------------------------------------
    * Type — families (see fonts.css for @font-face)

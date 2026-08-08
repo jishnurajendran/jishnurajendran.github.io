@@ -36,6 +36,11 @@ const orcidUrl = `https://orcid.org/${socials.orcid_id}`;
     font-family: var(--font-display);
     font-size: var(--fs-display-md);
     margin-bottom: var(--space-6);
+    /* Task 8 fix: the unbroken email address overflowed the viewport at
+     * 360px width at this display-scale font size, causing horizontal body
+     * scroll (Task 8 responsive audit). Allow the address to wrap. */
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
 
   .contact__lead a {

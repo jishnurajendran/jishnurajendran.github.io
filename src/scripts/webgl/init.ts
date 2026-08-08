@@ -25,7 +25,11 @@ export interface HeroCanvasHandle {
 function shouldMount(): boolean {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   if (window.innerWidth < 768) return false;
-  const cores = navigator.hardwareConcurrency ?? 8;
+  // Task 8 fix (deferred-minor T4): undefined hardwareConcurrency previously
+  // fell back to 8 (fail-open, mounts WebGL on an unknown-capability device).
+  // Constraint 4 is a mount gate, not an unmount gate, so an unknown value
+  // should fail closed to the poster-only path instead.
+  const cores = navigator.hardwareConcurrency ?? 4;
   if (cores <= 4) return false;
   if (!window.WebGLRenderingContext) return false;
   return true;

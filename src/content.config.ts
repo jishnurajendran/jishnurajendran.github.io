@@ -3,8 +3,12 @@
 // Three collections only: publications, posts, projects.
 // No `news` collection — legacy `_news/` is al-folio placeholder boilerplate
 // (Albert Einstein sample content) and is intentionally not migrated.
-import { defineCollection, z } from 'astro:content';
+// Task 8 fix (deferred-minor T1): `z` re-exported from 'astro:content' is
+// deprecated (ts(6385)) and was the source of 38 astro-check hints. Import
+// the schema builder from 'astro/zod' instead — same Zod, no behavior change.
+import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
 const publications = defineCollection({
   loader: glob({ pattern: '**/*.json', base: './src/content/publications' }),

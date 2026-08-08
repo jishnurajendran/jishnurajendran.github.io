@@ -233,13 +233,20 @@ const maxWidths = ["--max-width-content", "--max-width-wide", "--max-width-full"
 <span class="sg-code-keyword">const</span> phase <span class="sg-code-punct">=</span> <span class="sg-code-fn">evolve</span><span class="sg-code-punct">(</span><span class="sg-code-string">"state"</span><span class="sg-code-punct">,</span> <span class="sg-code-number">42</span><span class="sg-code-punct">);</span></code></pre>
       <ul>
         <li><code>--code-bg</code> / <code>--code-fg</code> — code block background and default text</li>
-        <li><code>--code-comment</code> (<code>--ink-40</code>) — comments</li>
-        <li><code>--code-punctuation</code> (<code>--ink-60</code>) — punctuation/operators</li>
+        <li><code>--code-comment</code> (<code>--ink-70</code>) — comments — 5.10:1 on <code>--code-bg</code></li>
+        <li><code>--code-punctuation</code> (<code>--ink-75</code>) — punctuation/operators — 5.93:1 on <code>--code-bg</code></li>
         <li><code>--code-keyword</code> (<code>--accent</code>) — keywords</li>
-        <li><code>--code-string</code> (<code>--accent-80</code>) — strings</li>
+        <li><code>--code-string</code> (<code>--accent-rgb</code> @ 0.95 alpha) — strings — 4.94:1 on <code>--code-bg</code></li>
         <li><code>--code-function</code> (<code>--ink-90</code>) — function/identifier names</li>
-        <li><code>--code-number</code> (<code>--ink-70</code>) — numeric literals</li>
+        <li><code>--code-number</code> (<code>--ink-80</code>) — numeric literals — 6.92:1 on <code>--code-bg</code></li>
       </ul>
+      <p>
+        Task 8 note: the Task 7 AA fix originally left <code>--code-punctuation</code>
+        (then ink-80, 6.92:1) outranking <code>--code-number</code> (then ink-70, 5.10:1),
+        inverting the intended hierarchy where numeric literals should read heavier than
+        bare punctuation. Rebalanced to ink-75/ink-80 respectively — comment (5.10:1) &lt;
+        punctuation (5.93:1) &lt; number (6.92:1) &lt; fg (9.40:1), all still &gt;= 4.5:1 AA.
+      </p>
     </section>
 
     <section aria-labelledby="sg-motion-demo-h">

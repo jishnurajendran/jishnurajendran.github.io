@@ -37,7 +37,9 @@ const arxivHref = pub.arxiv ? `https://arxiv.org/abs/${pub.arxiv}` : undefined;
 const bibtex = toBibtex(pub);
 const bibtexId = `bibtex-${entry.id.replace(/[^a-z0-9]/gi, "-")}`;
 
-function renderAuthor(name: string) {
+// Task 8 fix (deferred-minor T5): was named renderAuthor but returns a
+// boolean predicate, not a render — renamed for clarity, no behavior change.
+function isOwnerAuthor(name: string) {
   return name.trim() === "Rajendran, Jishnu";
 }
 ---
@@ -49,7 +51,7 @@ function renderAuthor(name: string) {
     {
       pub.authors.map((author, i) => (
         <>
-          <span class:list={["pub-record__author", { "pub-record__author--owner": renderAuthor(author) }]}>
+          <span class:list={["pub-record__author", { "pub-record__author--owner": isOwnerAuthor(author) }]}>
             {author}
           </span>
           {i < pub.authors.length - 1 ? ", " : ""}

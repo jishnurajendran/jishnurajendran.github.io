@@ -32,7 +32,13 @@ interface CvData {
   skills?: unknown[];
 }
 
-const cv = cvJson as unknown as CvData;
+// Task 8 fix (deferred-minor T6): the JSON import's inferred literal type
+// doesn't structurally match the hand-written CvData interface (e.g. exact
+// string unions vs `string`), so a direct `as CvData` is a type error, and
+// the double-cast bypassed checking entirely. `satisfies` keeps cv.json's
+// own inferred shape (still checked structurally against CvData) instead of
+// discarding type information.
+const cv = cvJson satisfies CvData;
 
 /** Empty/whitespace/undefined -> nothing. Never renders a placeholder string. */
 const has = (v: unknown): v is string | number =>

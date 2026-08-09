@@ -1,5 +1,59 @@
 <div class="thesis-wrapper" data-reveal="rise">
   <span class="thesis-label">Focus</span>
+
+  <!--
+    Icon style prototype — two treatments of the same atom glyph (Lucide,
+    ISC-licensed, no attribution required) side by side for comparison:
+    a clean modern line and the same SVG run through IconFilters.astro's
+    shared "icon-sketch" turbulence filter for a hand-drawn feel. One
+    source icon, two looks — no second icon set to license/maintain.
+    Remove the labels + one variant once a direction is picked.
+  -->
+  <div class="thesis-icon-trial" aria-hidden="true">
+    <figure class="thesis-icon-sample">
+      <svg
+        class="thesis-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="1" />
+        <path
+          d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"
+        />
+        <path
+          d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"
+        />
+      </svg>
+      <figcaption>Modern</figcaption>
+    </figure>
+
+    <figure class="thesis-icon-sample">
+      <svg
+        class="thesis-icon thesis-icon--sketch"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        style="filter: url(#icon-sketch)"
+      >
+        <circle cx="12" cy="12" r="1" />
+        <path
+          d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"
+        />
+        <path
+          d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"
+        />
+      </svg>
+      <figcaption>Hand-drawn</figcaption>
+    </figure>
+  </div>
+
   <p class="thesis">
     Quantum Technology, quantum and computation.
   </p>
@@ -19,6 +73,34 @@
     letter-spacing: var(--ls-widest);
     color: var(--accent);
     font-weight: var(--fw-semibold);
+  }
+
+  .thesis-icon-trial {
+    display: flex;
+    gap: var(--space-6);
+    margin: var(--space-1) 0;
+  }
+
+  .thesis-icon-sample {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    margin: 0;
+  }
+
+  .thesis-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--accent);
+  }
+
+  .thesis-icon-sample figcaption {
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-wide);
+    color: var(--color-muted);
   }
 
   .thesis {

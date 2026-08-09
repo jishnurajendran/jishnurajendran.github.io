@@ -1,6 +1,7 @@
 /**
  * Design tokens — single source of truth for color, type, spacing, motion.
- * Global Constraint 1: exactly --ink, --cream, plus ONE accent token (--accent).
+ * Global Constraint 1: exactly --ink, --cream, plus --accent (primary,
+ * general UI) and --accent-secondary (sparing CTA/highlight use only).
  * No other hardcoded color may appear anywhere else in the codebase — every
  * later task must consume tokens from here (verified visually on /styleguide).
  */
@@ -12,10 +13,14 @@
   --ink: #1a201c; /* Deep Charcoal Pine (Sanzo Wada #348) */
   --cream: #f5f3ec; /* Warm Soft Washi Parchment (Sanzo Wada #2) */
   --accent: #485c4b; /* Calm Muted Pine Patina (Sanzo Wada #218) — 5.85:1 on --cream */
+  /* Defaults to --accent in the base palette (predates the secondary-accent
+   * concept). Vibrant [data-theme] blocks below give it its own color. */
+  --accent-secondary: var(--accent);
 
   --ink-rgb: 26, 32, 28;
   --cream-rgb: 245, 243, 236;
   --accent-rgb: 72, 92, 75;
+  --accent-secondary-rgb: var(--accent-rgb);
 
   --ink-05: rgba(var(--ink-rgb), 0.05);
   --ink-10: rgba(var(--ink-rgb), 0.1);
@@ -43,6 +48,12 @@
   --accent-60: rgba(var(--accent-rgb), 0.6);
   --accent-80: rgba(var(--accent-rgb), 0.8);
 
+  --accent-secondary-10: rgba(var(--accent-secondary-rgb), 0.1);
+  --accent-secondary-20: rgba(var(--accent-secondary-rgb), 0.2);
+  --accent-secondary-40: rgba(var(--accent-secondary-rgb), 0.4);
+  --accent-secondary-60: rgba(var(--accent-secondary-rgb), 0.6);
+  --accent-secondary-80: rgba(var(--accent-secondary-rgb), 0.8);
+
   /* Semantic aliases — always resolve to the tokens above */
   --color-bg: var(--cream);
   --color-surface: var(--ink-05); /* cards/panels — one step off the page bg, e.g. Task 5 repo/project cards */
@@ -57,6 +68,7 @@
    * duotone + one-accent constraint holds. Use where a plain accent hover
    * is too light (pressed states, selected chips). */
   --accent-strong: color-mix(in srgb, var(--accent), var(--ink) 25%);
+  --accent-secondary-strong: color-mix(in srgb, var(--accent-secondary), var(--ink) 25%);
   --color-selection-bg: var(--ink);
   --color-selection-fg: var(--cream);
   --color-focus-ring: var(--accent);

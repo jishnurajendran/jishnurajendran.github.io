@@ -118,7 +118,9 @@ const socialLinks = [
       crossorigin
     />
 
-    <link rel="icon" type="image/jpeg" href="/img/prof_pic.jpg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
 
     <script type="application/ld+json" is:inline set:html={JSON.stringify(personJsonLd)} />
   </head>
@@ -132,11 +134,19 @@ const socialLinks = [
       <nav class="site-header__nav" aria-label="Primary">
         <ul>
           {
-            navLinks.map((link) => (
-              <li>
-                <a href={link.href}>{link.label}</a>
-              </li>
-            ))
+            navLinks.map((link) => {
+              const isCurrent =
+                link.href === "/"
+                  ? Astro.url.pathname === "/"
+                  : Astro.url.pathname.startsWith(link.href);
+              return (
+                <li>
+                  <a href={link.href} aria-current={isCurrent ? "page" : undefined}>
+                    {link.label}
+                  </a>
+                </li>
+              );
+            })
           }
         </ul>
       </nav>
@@ -163,17 +173,33 @@ const socialLinks = [
       </ul>
     </footer>
 
+    <a href="#main" class="back-to-top" aria-label="Back to top">↑</a>
+
     <style>
       .site-header {
-        position: relative;
+        position: sticky;
+        top: 0;
         z-index: var(--z-header);
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: var(--space-4);
-        padding: var(--space-5) var(--space-gutter);
+        padding: var(--space-4) var(--space-gutter);
         border-bottom: var(--border-width) solid var(--color-border);
+        /* Translucency + shadow on a duotone ramp — priming one backdrop-
+         * filter layer that hero/motion styles can share later. Shadow is
+         * --shadow-1 (token), no new colors. */
+        background: var(--cream-80);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        box-shadow: var(--shadow-1);
+      }
+
+      .site-header__nav a[aria-current="page"] {
+        color: var(--color-fg);
+        text-decoration-thickness: 2px;
+        text-decoration-color: var(--accent);
       }
 
       .site-header__mark {
@@ -215,12 +241,67 @@ const socialLinks = [
         gap: var(--space-4);
       }
 
+      .back-to-top {
+        position: fixed;
+        right: var(--space-5);
+        bottom: var(--space-5);
+        z-index: var(--z-sticky);
+        width: 2.75rem;
+        height: 2.75rem;
+        display: grid;
+        place-items: center;
+        background: var(--cream-80);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: var(--border-width) solid var(--color-border);
+        border-radius: var(--radius-pill);
+        color: var(--color-fg);
+        text-decoration: none;
+        font-size: var(--fs-body-lg);
+        box-shadow: var(--shadow-2);
+        opacity: 0;
+        transform: translateY(0.5rem);
+        pointer-events: none;
+        transition:
+          opacity var(--duration-fast) var(--ease-out-expo),
+          transform var(--duration-fast) var(--ease-out-expo);
+      }
+
+      .back-to-top.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+
+      .back-to-top:hover {
+        border-color: var(--color-border-strong);
+        color: var(--color-fg);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .back-to-top {
+          transition: none;
+        }
+      }
+
       @media print {
         .site-header,
-        .site-footer {
+        .site-footer,
+        .back-to-top {
           display: none;
         }
       }
     </style>
+
+    <script>
+      const backToTop = document.querySelector<HTMLElement>(".back-to-top");
+      if (backToTop) {
+        const onScroll = () => {
+          backToTop.classList.toggle("is-visible", window.scrollY > 480);
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+      }
+    </script>
   </body>
 </html>

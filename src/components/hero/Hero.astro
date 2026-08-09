@@ -120,7 +120,7 @@ const { name, roles } = Astro.props;
 
   .hero-roles {
     list-style: none;
-    margin: var(--space-3) 0 0;
+    margin: clamp(1.5rem, 4vw, 3rem) 0 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
@@ -146,6 +146,15 @@ const { name, roles } = Astro.props;
   }
 
   .hero-role:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    background: var(--cream-80);
+  }
+
+  /* Rotator focus — one pill at a time gets accent border + slight lift.
+   * Applied by JS cycling .is-active across .hero-role elements; falls
+   * back to static row if JS never runs. */
+  .hero-role.is-active {
     transform: translateY(-2px);
     border-color: var(--accent);
     background: var(--cream-80);
@@ -207,6 +216,9 @@ const { name, roles } = Astro.props;
       gsap.set(nameEl, { clipPath: "inset(0 0 0 0)" });
       gsap.set(roleItems, { opacity: 1, y: 0 });
       sessionStorage.setItem(SESSION_KEY, "1");
+      // Rotator is decorative focus-cycling between existing pills; skip
+      // it entirely under reduced-motion so the row remains fully static.
+      if (!prefersReducedMotion) startRoleRotator();
       return;
     }
 
@@ -223,6 +235,7 @@ const { name, roles } = Astro.props;
       onComplete: () => {
         split.cleanup();
         skipBtn?.classList.remove("is-visible");
+        startRoleRotator();
       },
     });
 
@@ -233,6 +246,22 @@ const { name, roles } = Astro.props;
       tl.progress(1);
     };
     skipBtn?.addEventListener("click", skip, { once: true });
+  }
+
+  // Cycles an .is-active class through .hero-role items every 2.2s.
+  // Pure class toggle; the visible change is driven by the CSS transition
+  // already declared on .hero-role, so no tween library is needed here.
+  function startRoleRotator() {
+    if (!roleItems.length) return;
+    let i = -1;
+    const ROTATE_MS = 2200;
+    const tick = () => {
+      roleItems.forEach((el) => el.classList.remove("is-active"));
+      i = (i + 1) % roleItems.length;
+      roleItems[i].classList.add("is-active");
+    };
+    tick();
+    window.setInterval(tick, ROTATE_MS);
   }
 
   runIntro();

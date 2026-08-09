@@ -37,17 +37,31 @@ const isExternal = Boolean(redirect);
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-md);
     padding: var(--space-6);
-    transition: border-color var(--duration-fast) var(--ease-out-expo);
+    transition:
+      border-color var(--duration-fast) var(--ease-out-expo),
+      box-shadow var(--duration-base) var(--ease-out-expo),
+      transform var(--duration-fast) var(--ease-out-expo);
   }
 
-  .project-card:hover {
+  .project-card:hover,
+  .project-card:focus-within {
     border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-2);
+    transform: translateY(-2px);
   }
+
+  /* Reduced-motion global kill (base.css) already collapses our
+   * transitions; no extra rules needed. */
 
   .project-card__link {
     display: block;
     text-decoration: none;
     color: inherit;
+  }
+
+  /* Raised focus-visible region eats the radius on the card shell. */
+  .project-card__link:focus-visible {
+    border-radius: var(--radius-md);
   }
 
   .project-card__title {

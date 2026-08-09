@@ -26,6 +26,7 @@
   --ink-50: rgba(var(--ink-rgb), 0.5);
   --ink-60: rgba(var(--ink-rgb), 0.6);
   --ink-70: rgba(var(--ink-rgb), 0.7);
+  --ink-75: rgba(var(--ink-rgb), 0.75);
   --ink-80: rgba(var(--ink-rgb), 0.8);
   --ink-90: rgba(var(--ink-rgb), 0.9);
 
@@ -52,6 +53,10 @@
   --color-muted: var(--ink-70); /* 5.34:1 on --cream — measured AA pass, see report */
   --color-link: var(--accent);
   --color-link-hover: var(--ink);
+  /* Derived accent depth — color-mix of existing tokens only, so the
+   * duotone + one-accent constraint holds. Use where a plain accent hover
+   * is too light (pressed states, selected chips). */
+  --accent-strong: color-mix(in srgb, var(--accent), var(--ink) 25%);
   --color-selection-bg: var(--ink);
   --color-selection-fg: var(--cream);
   --color-focus-ring: var(--accent);
@@ -81,7 +86,7 @@
   --code-bg: var(--ink-05);
   --code-fg: var(--ink-90);
   --code-comment: var(--ink-70);
-  --code-punctuation: rgba(var(--ink-rgb), 0.75);
+  --code-punctuation: var(--ink-75);
   --code-keyword: var(--accent);
   --code-string: rgba(var(--accent-rgb), 0.95);
   --code-function: var(--ink-90);
@@ -94,11 +99,11 @@
   --font-text: "Satoshi", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  /* Fluid type scale — clamp(min, preferred, max). Hero display traverses
-   * 22vw at the narrow end down to 15vw at the wide end (375px→1440px
-   * reference pair): preferred = 12.5vw + 2.25rem. At 375px that resolves
-   * to ~5.18rem (~22.1vw); at 1440px it resolves to exactly 13.5rem (15vw). */
-  --fs-hero: clamp(2.5rem, 4.5vw + 0.5rem, 5rem);
+  /* Fluid type scale — clamp(min, preferred, max). Hero name scales from
+   * 2.5rem at narrow widths up to a 6.5rem ceiling — bigger than
+   * --fs-display-xl (4.5rem) for hierarchy, without dominating the viewport
+   * on large screens. */
+  --fs-hero: clamp(2.5rem, 5vw + 2rem, 6.5rem);
   --fs-display-xl: clamp(2.25rem, 5vw, 4.5rem);
   --fs-display-lg: clamp(1.85rem, 3.5vw, 3.25rem);
   --fs-display-md: clamp(1.5rem, 2.5vw, 2.25rem);
@@ -152,6 +157,9 @@
   --max-width-content: 54rem;
   --max-width-wide: 72rem;
   --max-width-full: 96rem;
+  /* Prose measure — cap long-form line length for readability. ch-based
+   * so it scales with the body font actually in use. */
+  --measure: 68ch;
   --border-width: 1px;
   --radius-sm: 2px;
   --radius-md: 6px;
@@ -179,6 +187,14 @@
   --ease-in-out-power3: cubic-bezier(0.645, 0.045, 0.355, 1);
   --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-linear: linear;
+
+  /* ---------------------------------------------------------------------
+   * Elevation — ink-derived shadows only, no new colors. Kept subtle to
+   * match the flat duotone surface language; --shadow-3 is the ceiling.
+   * ------------------------------------------------------------------- */
+  --shadow-1: 0 1px 2px rgba(var(--ink-rgb), 0.06);
+  --shadow-2: 0 4px 12px rgba(var(--ink-rgb), 0.08);
+  --shadow-3: 0 12px 32px rgba(var(--ink-rgb), 0.12);
 
   --duration-instant: 100ms;
   --duration-fast: 200ms;

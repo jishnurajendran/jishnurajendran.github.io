@@ -5,15 +5,22 @@
  * (inline markdown -> HTML only; no words changed, added, or removed).
  */
 import { about } from "./aboutContent";
+import Icon from "../Icon.astro";
 ---
 
 <div class="bio">
-  <h2 class="bio__eyebrow" data-reveal="fade">Background</h2>
+  <h2 class="bio__eyebrow" data-reveal="fade">
+    <Icon name="graduation-cap" />
+    Background
+  </h2>
   <div class="bio__text" data-reveal="rise" set:html={about.bioHtml} />
 </div>
 
 <style>
   .bio__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
     font-family: var(--font-mono);
     font-size: var(--fs-caption);
     text-transform: uppercase;

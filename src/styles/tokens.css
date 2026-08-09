@@ -256,7 +256,7 @@
   /* Both accents pre-mixed 18% toward --ink (linear sRGB blend, same
    * math as color-mix(in srgb, ...) — precomputed so the flat hex and
    * the *-rgb triplet used by the alpha ramp stay exactly in sync). */
-  --accent: #324838;
+  --accent: #32483a;
   --accent-secondary: #9a3838;
 
   --ink-rgb: 43, 43, 43;

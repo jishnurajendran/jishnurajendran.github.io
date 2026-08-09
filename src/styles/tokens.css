@@ -215,3 +215,52 @@
   --duration-slower: 1200ms;
   --duration-slowest: 2000ms;
 }
+
+/* ---------------------------------------------------------------------
+ * Palette presets — previewed via the dev-only PaletteSwitcher, which
+ * sets [data-theme] on <html>. "current" is just the :root above (no
+ * override needed). Each block only overrides the base color vars;
+ * every derived alpha/color-mix token recomputes from them automatically.
+ * vibrant-* source: Sanzo Wada, "A Dictionary of Color Combinations"
+ * (1933), plate "Madder Red & Evergreen" (Akane/Tokiwa), digitized at
+ * colorcombinations.org (CC-BY-4.0).
+ * ------------------------------------------------------------------- */
+
+[data-theme="vibrant-green"] {
+  --ink: #2b2b2b; /* Sumi (墨) — ink black */
+  --cream: #eae1cc; /* Suna-iro (砂色) — sand */
+  --accent: #344e3d; /* Tokiwa (常磐) — evergreen, everyday accent */
+  --accent-secondary: #b23b3b; /* Akane (茜) — madder red, sparing CTA accent */
+
+  --ink-rgb: 43, 43, 43;
+  --cream-rgb: 234, 225, 204;
+  --accent-rgb: 52, 78, 61;
+  --accent-secondary-rgb: 178, 59, 59;
+}
+
+[data-theme="vibrant-red"] {
+  --ink: #2b2b2b;
+  --cream: #eae1cc;
+  --accent: #b23b3b; /* Akane — everyday accent, bolder/warmer */
+  --accent-secondary: #344e3d; /* Tokiwa — sparing CTA accent */
+
+  --ink-rgb: 43, 43, 43;
+  --cream-rgb: 234, 225, 204;
+  --accent-rgb: 178, 59, 59;
+  --accent-secondary-rgb: 52, 78, 61;
+}
+
+[data-theme="vibrant-muted"] {
+  --ink: #2b2b2b;
+  --cream: #eae1cc;
+  /* Both accents pre-mixed 18% toward --ink (linear sRGB blend, same
+   * math as color-mix(in srgb, ...) — precomputed so the flat hex and
+   * the *-rgb triplet used by the alpha ramp stay exactly in sync). */
+  --accent: #324838;
+  --accent-secondary: #9a3838;
+
+  --ink-rgb: 43, 43, 43;
+  --cream-rgb: 234, 225, 204;
+  --accent-rgb: 50, 72, 58;
+  --accent-secondary-rgb: 154, 56, 56;
+}

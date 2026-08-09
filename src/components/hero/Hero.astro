@@ -134,30 +134,41 @@ const { name, roles } = Astro.props;
     letter-spacing: var(--ls-wide);
     text-transform: uppercase;
     padding: var(--space-1) var(--space-3);
-    border: var(--border-width) solid var(--color-border-strong);
+    border: none;
     border-radius: var(--radius-pill);
-    background: var(--cream-60);
-    backdrop-filter: blur(4px);
-    color: var(--color-fg);
+    color: var(--cream);
     transition:
       transform var(--duration-fast) var(--ease-out-expo),
-      border-color var(--duration-fast) var(--ease-out-expo),
-      background-color var(--duration-fast) var(--ease-out-expo);
+      box-shadow var(--duration-fast) var(--ease-out-expo);
+  }
+
+  /* Solid stamp-like badges — one role, one palette color each (Akane,
+   * Tokiwa, Sumi in that order), rather than the translucent cream pill
+   * every other chip on the page uses. Deliberately the one place the
+   * palette reads as flat color blocks instead of a wash. */
+  .hero-role:nth-child(1) {
+    background: var(--accent-secondary);
+  }
+
+  .hero-role:nth-child(2) {
+    background: var(--accent);
+  }
+
+  .hero-role:nth-child(3) {
+    background: var(--ink);
   }
 
   .hero-role:hover {
     transform: translateY(-2px);
-    border-color: var(--accent);
-    background: var(--cream-80);
+    box-shadow: var(--shadow-2);
   }
 
-  /* Rotator focus — one pill at a time gets accent border + slight lift.
-   * Applied by JS cycling .is-active across .hero-role elements; falls
-   * back to static row if JS never runs. */
+  /* Rotator focus — one pill at a time gets a lift + shadow. Applied by JS
+   * cycling .is-active across .hero-role elements; falls back to static
+   * row if JS never runs. */
   .hero-role.is-active {
     transform: translateY(-2px);
-    border-color: var(--accent);
-    background: var(--cream-80);
+    box-shadow: var(--shadow-2);
   }
 
   .hero-skip {

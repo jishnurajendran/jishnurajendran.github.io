@@ -15,6 +15,7 @@ export interface HeroScene {
   setPointer: (x: number, y: number) => void;
   setScroll: (p: number) => void;
   render: (time: number) => void;
+  refreshColors: () => void;
   dispose: () => void;
   canvas: HTMLCanvasElement;
 }
@@ -24,7 +25,7 @@ function readColorToken(name: string): any {
   const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   // Fallback must stay on-palette (Constraint 1): --ink, not an arbitrary
   // hardcoded black, in case a token fails to resolve.
-  const c = new THREE.Color(raw || "#292919");
+  const c = new THREE.Color(raw || "#2b2b2b");
   return new THREE.Vector3(c.r, c.g, c.b);
 }
 
@@ -57,6 +58,7 @@ export function createHeroScene(container: HTMLElement): HeroScene {
     uInk: { value: readColorToken("--ink") },
     uCream: { value: readColorToken("--cream") },
     uAccent: { value: readColorToken("--accent") },
+    uAccentSecondary: { value: readColorToken("--accent-secondary") },
   };
 
   const material = new THREE.ShaderMaterial({
@@ -89,6 +91,13 @@ export function createHeroScene(container: HTMLElement): HeroScene {
     renderer.render(scene, camera);
   }
 
+  function refreshColors() {
+    uniforms.uInk.value = readColorToken("--ink");
+    uniforms.uCream.value = readColorToken("--cream");
+    uniforms.uAccent.value = readColorToken("--accent");
+    uniforms.uAccentSecondary.value = readColorToken("--accent-secondary");
+  }
+
   function dispose() {
     geometry.dispose();
     material.dispose();
@@ -96,5 +105,5 @@ export function createHeroScene(container: HTMLElement): HeroScene {
     canvas.remove();
   }
 
-  return { setSize, setPointer, setScroll, render, dispose, canvas };
+  return { setSize, setPointer, setScroll, render, refreshColors, dispose, canvas };
 }

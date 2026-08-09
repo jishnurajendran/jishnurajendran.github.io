@@ -70,6 +70,9 @@ export async function mountHeroCanvas(
 
   const scrollHandle = onScrollProgress(container, (p) => scene.setScroll(p));
 
+  const onThemeChange = () => scene.refreshColors();
+  document.addEventListener("cryostat:theme-change", onThemeChange);
+
   let rafId = 0;
   let running = false;
   const start = performance.now();
@@ -133,6 +136,7 @@ export async function mountHeroCanvas(
     window.removeEventListener("resize", resize);
     window.removeEventListener("pointermove", onPointerMove);
     document.removeEventListener("visibilitychange", onVisibility);
+    document.removeEventListener("cryostat:theme-change", onThemeChange);
     scrollHandle.kill();
     scene.dispose();
   }

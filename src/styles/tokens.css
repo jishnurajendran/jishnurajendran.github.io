@@ -10,17 +10,20 @@
   /* ---------------------------------------------------------------------
    * Color — duotone core + derived alphas
    * ------------------------------------------------------------------- */
-  --ink: #1a201c; /* Deep Charcoal Pine (Sanzo Wada #348) */
-  --cream: #f5f3ec; /* Warm Soft Washi Parchment (Sanzo Wada #2) */
-  --accent: #485c4b; /* Calm Muted Pine Patina (Sanzo Wada #218) — 5.85:1 on --cream */
-  /* Defaults to --accent in the base palette (predates the secondary-accent
-   * concept). Vibrant [data-theme] blocks below give it its own color. */
-  --accent-secondary: var(--accent);
+  /* Sanzo Wada, "A Dictionary of Color Combinations" (1933), plate "Madder
+   * Red & Evergreen" (Akane/Tokiwa) — digitized at colorcombinations.org
+   * (CC-BY-4.0). Tokiwa is the everyday accent (7.01:1 on --cream); Akane
+   * is the sparing emphasis accent (4.51:1 on --cream — AA floor for normal
+   * text, so it stays out of body links/copy and only carries CTAs/glints). */
+  --ink: #2b2b2b; /* Sumi (墨) — ink black */
+  --cream: #eae1cc; /* Suna-iro (砂色) — sand */
+  --accent: #344e3d; /* Tokiwa (常磐) — evergreen */
+  --accent-secondary: #b23b3b; /* Akane (茜) — madder red */
 
-  --ink-rgb: 26, 32, 28;
-  --cream-rgb: 245, 243, 236;
-  --accent-rgb: 72, 92, 75;
-  --accent-secondary-rgb: var(--accent-rgb);
+  --ink-rgb: 43, 43, 43;
+  --cream-rgb: 234, 225, 204;
+  --accent-rgb: 52, 78, 61;
+  --accent-secondary-rgb: 178, 59, 59;
 
   --ink-05: rgba(var(--ink-rgb), 0.05);
   --ink-10: rgba(var(--ink-rgb), 0.1);
@@ -56,14 +59,19 @@
 
   /* Semantic aliases — always resolve to the tokens above */
   --color-bg: var(--cream);
-  --color-surface: var(--ink-05); /* cards/panels — one step off the page bg, e.g. Task 5 repo/project cards */
-  --color-overlay: var(--ink-80); /* scrim for section wipes / hero transitions (Task 4, Task 6) */
+  /* Surface/border ride on --accent (Tokiwa), not neutral ink, so cards,
+   * rules, and dividers carry the palette instead of reading as plain gray
+   * chrome — the vibrant identity should be visible in structure, not just
+   * text. --color-overlay stays ink (it scrims full-bleed sections, not a
+   * bordered box, so a green cast there would misread as a filter). */
+  --color-surface: var(--accent-10); /* cards/panels — one step off the page bg */
+  --color-overlay: var(--ink-80); /* scrim for section wipes / hero transitions */
   --color-fg: var(--ink);
-  --color-border: var(--ink-15);
-  --color-border-strong: var(--ink-30);
-  --color-muted: var(--ink-70); /* 5.34:1 on --cream — measured AA pass, see report */
+  --color-border: var(--accent-20);
+  --color-border-strong: var(--accent-40);
+  --color-muted: var(--ink-70); /* 4.69:1 on --cream — measured AA pass */
   --color-link: var(--accent);
-  --color-link-hover: var(--ink);
+  --color-link-hover: var(--accent-secondary); /* Akane pop on hover/focus */
   /* Derived accent depth — color-mix of existing tokens only, so the
    * duotone + one-accent constraint holds. Use where a plain accent hover
    * is too light (pressed states, selected chips). */
@@ -95,9 +103,16 @@
    * ink-75 restores punctuation < number while staying clear of the ink-70
    * AA floor already measured for this stack (5.10:1 at ink-70; ink-75 is a
    * heavier, still-passing weight in between). */
+  /* Vibrant-palette re-audit: with the new --ink/--cream, --code-comment at
+   * ink-70 measured ~4.496:1 against --code-bg — just under the 4.5:1 floor.
+   * Bumped to ink-75 (matches --code-punctuation's weight, ~5.16:1) to clear
+   * it. --code-string/--code-keyword now derive from Tokiwa (~5.73:1 /
+   * ~6.42:1 against --code-bg) — comfortably passing, and deliberately NOT
+   * Akane: --accent-secondary is reserved for CTA/highlight use, not body
+   * code text. --code-fg/--code-number re-measured and still pass unchanged. */
   --code-bg: var(--ink-05);
   --code-fg: var(--ink-90);
-  --code-comment: var(--ink-70);
+  --code-comment: var(--ink-75);
   --code-punctuation: var(--ink-75);
   --code-keyword: var(--accent);
   --code-string: rgba(var(--accent-rgb), 0.95);
@@ -218,24 +233,24 @@
 
 /* ---------------------------------------------------------------------
  * Palette presets — previewed via the dev-only PaletteSwitcher, which
- * sets [data-theme] on <html>. "current" is just the :root above (no
- * override needed). Each block only overrides the base color vars;
- * every derived alpha/color-mix token recomputes from them automatically.
- * vibrant-* source: Sanzo Wada, "A Dictionary of Color Combinations"
- * (1933), plate "Madder Red & Evergreen" (Akane/Tokiwa), digitized at
- * colorcombinations.org (CC-BY-4.0).
+ * sets [data-theme] on <html>. "current" is just the :root above (the
+ * vibrant Akane/Tokiwa palette is now the site default — no override
+ * needed). Each block only overrides the base color vars; every derived
+ * alpha/color-mix token recomputes from them automatically.
  * ------------------------------------------------------------------- */
 
-[data-theme="vibrant-green"] {
-  --ink: #2b2b2b; /* Sumi (墨) — ink black */
-  --cream: #eae1cc; /* Suna-iro (砂色) — sand */
-  --accent: #344e3d; /* Tokiwa (常磐) — evergreen, everyday accent */
-  --accent-secondary: #b23b3b; /* Akane (茜) — madder red, sparing CTA accent */
+[data-theme="classic"] {
+  /* The site's previous duotone, kept selectable for comparison. No
+   * secondary accent existed in this palette, so it just reuses --accent. */
+  --ink: #1a201c; /* Deep Charcoal Pine (Sanzo Wada #348) */
+  --cream: #f5f3ec; /* Warm Soft Washi Parchment (Sanzo Wada #2) */
+  --accent: #485c4b; /* Calm Muted Pine Patina (Sanzo Wada #218) */
+  --accent-secondary: #485c4b;
 
-  --ink-rgb: 43, 43, 43;
-  --cream-rgb: 234, 225, 204;
-  --accent-rgb: 52, 78, 61;
-  --accent-secondary-rgb: 178, 59, 59;
+  --ink-rgb: 26, 32, 28;
+  --cream-rgb: 245, 243, 236;
+  --accent-rgb: 72, 92, 75;
+  --accent-secondary-rgb: 72, 92, 75;
 }
 
 [data-theme="vibrant-red"] {

@@ -1,7 +1,7 @@
 ---
 const THEMES = [
-  { id: "current", label: "Current" },
-  { id: "vibrant-green", label: "Vibrant · Green" },
+  { id: "current", label: "Vibrant" },
+  { id: "classic", label: "Classic" },
   { id: "vibrant-red", label: "Vibrant · Red" },
   { id: "vibrant-muted", label: "Vibrant · Muted" },
 ] as const;
@@ -79,6 +79,9 @@ const THEMES = [
       document.documentElement.dataset.theme = id;
     }
     localStorage.setItem(STORAGE_KEY, id);
+    // Hero WebGL reads color tokens once at scene creation (scene.ts) — this
+    // tells it to re-read them so the canvas repaints in the new palette too.
+    document.dispatchEvent(new CustomEvent("cryostat:theme-change"));
     buttons.forEach((btn) => {
       btn.setAttribute("aria-pressed", String(btn.dataset.themeOption === id));
     });

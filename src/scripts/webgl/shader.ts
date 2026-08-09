@@ -9,9 +9,13 @@
  * advances the field's "phase" so the piece reads as alive without looping
  * obviously.
  *
- * Color is NEVER hardcoded here — uInk/uCream/uAccent are supplied by
- * scene.ts from the same CSS custom properties tokens.css defines
- * (Global Constraint 1).
+ * Color is NEVER hardcoded here — uInk/uCream/uAccent/uAccentSecondary are
+ * supplied by scene.ts from the same CSS custom properties tokens.css
+ * defines (Global Constraint 1). Each accent has one distinct compositional
+ * role, matching its semantic weight in tokens.css: uAccent (Tokiwa, the
+ * everyday accent) gives the off-center directional light source a faint
+ * ambient tint; uAccentSecondary (Akane, the sparing highlight accent) is
+ * reserved for the pointer glint — the one truly interactive moment.
  */
 
 export const vertexShader = /* glsl */ `
@@ -34,6 +38,7 @@ export const fragmentShader = /* glsl */ `
   uniform vec3 uInk;
   uniform vec3 uCream;
   uniform vec3 uAccent;
+  uniform vec3 uAccentSecondary;
 
   // Ashima simplex noise (3D), public domain / MIT-style attribution noise
   vec3 mod289(vec3 x){ return x - floor(x * (1.0/289.0)) * 289.0; }
@@ -165,13 +170,20 @@ export const fragmentShader = /* glsl */ `
 
     vec3 duotone = mix(uCream, uInk, luminance);
 
-    // Accent restricted to a small, genuinely local glint right at the
+    // Ambient tint: the off-center directional light source (uInk/uCream
+    // chiaroscuro's brightest passage) carries a faint Tokiwa cast instead
+    // of staying neutral — the everyday accent doing quiet structural work,
+    // never more than a wash.
+    duotone = mix(duotone, uAccent, clamp(light * 0.22, 0.0, 0.16));
+
+    // Akane restricted to a small, genuinely local glint right at the
     // pointer position on already-bright ground — not a broad smoothstep
-    // over general highlights, which was leaking a green cast across large
-    // areas of the frame in the previous pass.
+    // over general highlights, which was leaking a color cast across large
+    // areas of the frame in an earlier pass. This is the one interactive
+    // moment, so it gets the sparing-highlight accent, not the ambient one.
     float localPointer = smoothstep(0.12, 0.0, distToPointer);
     float glint = localPointer * smoothstep(0.75, 1.0, luminance);
-    vec3 color = mix(duotone, uAccent, clamp(glint * 0.5, 0.0, 0.3));
+    vec3 color = mix(duotone, uAccentSecondary, clamp(glint * 0.5, 0.0, 0.3));
 
     // Gentle vignette toward the canvas edges keeps focus centered, echoing
     // a framed composition rather than an edge-to-edge effect.

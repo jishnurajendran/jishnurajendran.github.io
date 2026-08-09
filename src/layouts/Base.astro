@@ -5,6 +5,7 @@ import "../styles/tokens.css";
 import "../styles/base.css";
 import GrainOverlay from "../components/GrainOverlay.astro";
 import Cursor from "../components/Cursor.astro";
+import PaletteSwitcher from "../components/dev/PaletteSwitcher.astro";
 import socials from "../data/socials.json";
 
 interface Props {
@@ -76,6 +77,16 @@ const socialLinks = [
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
+    {
+      import.meta.env.DEV && (
+        <script is:inline>
+          (function () {
+            var t = localStorage.getItem("cryostat-theme-preview");
+            if (t && t !== "current") document.documentElement.dataset.theme = t;
+          })();
+        </script>
+      )
+    }
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
@@ -174,6 +185,8 @@ const socialLinks = [
     </footer>
 
     <a href="#main" class="back-to-top" aria-label="Back to top">↑</a>
+
+    {import.meta.env.DEV && <PaletteSwitcher />}
 
     <style>
       .site-header {

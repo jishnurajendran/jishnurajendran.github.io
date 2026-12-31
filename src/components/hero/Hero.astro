@@ -142,20 +142,72 @@ const { name, roles } = Astro.props;
       box-shadow var(--duration-fast) var(--ease-out-expo);
   }
 
-  /* Solid stamp-like badges — one role, one palette color each (Akane,
-   * Tokiwa, Sumi in that order), rather than the translucent cream pill
-   * every other chip on the page uses. Deliberately the one place the
-   * palette reads as flat color blocks instead of a wash. */
-  .hero-role:nth-child(1) {
-    background: var(--accent-secondary);
+  /* Solid stamp-like badges — one role, one palette color each. Under the
+   * Raw Clay theme, the turquoise pills carry a smooth glazed-ceramic
+   * specular highlight + rim reflection so they read like glossy turquoise
+   * beads resting on matte raw clay. */
+  .hero-role:nth-child(1),
+  .hero-role:nth-child(2) {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--glaze-bg);
+    border: var(--border-width) solid var(--glaze-border);
+    color: var(--color-on-accent);
+    font-weight: var(--fw-medium);
+    box-shadow: var(--glaze-shadow);
   }
 
-  .hero-role:nth-child(2) {
-    background: var(--accent);
+  /* Right-edge specular rim — keeps the shine strictly on the very right
+   * bevel so the label in the center stays completely unobstructed. */
+  .hero-role:nth-child(1)::before,
+  .hero-role:nth-child(2)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: 14%;
+    right: 1px;
+    width: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--glaze-specular);
+    pointer-events: none;
+  }
+
+  .hero-role:nth-child(1)::after,
+  .hero-role:nth-child(2)::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--glaze-sheen);
+    transform: translateX(120%);
+    transition: transform 700ms var(--ease-out-expo);
+    pointer-events: none;
+  }
+
+  .hero-role:nth-child(1):hover,
+  .hero-role:nth-child(2):hover,
+  .hero-role:nth-child(1).is-active,
+  .hero-role:nth-child(2).is-active {
+    box-shadow: var(--glaze-shadow-hover);
+  }
+
+  .hero-role:nth-child(1):hover::after,
+  .hero-role:nth-child(2):hover::after,
+  .hero-role:nth-child(1).is-active::after,
+  .hero-role:nth-child(2).is-active::after {
+    transform: translateX(-120%);
   }
 
   .hero-role:nth-child(3) {
     background: var(--ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-role:nth-child(1)::after,
+    .hero-role:nth-child(2)::after {
+      display: none;
+    }
   }
 
   .hero-role:hover {

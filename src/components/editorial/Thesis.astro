@@ -2,7 +2,7 @@
 import Icon from "../Icon.astro";
 ---
 
-<div class="thesis-wrapper" data-reveal="rise">
+<div class="thesis-wrapper">
   <span class="thesis-label">
     <Icon name="atom" />
     Focus
@@ -17,6 +17,9 @@ import Icon from "../Icon.astro";
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
+    margin-bottom: var(--space-5);
+    padding-bottom: var(--space-5);
+    border-bottom: var(--border-width) solid rgba(var(--aluminium-rgb), 0.18);
   }
 
   .thesis-label {
@@ -27,8 +30,12 @@ import Icon from "../Icon.astro";
     font-size: var(--fs-caption);
     text-transform: uppercase;
     letter-spacing: var(--ls-widest);
-    color: var(--accent);
-    font-weight: var(--fw-semibold);
+    color: var(--gold);
+    font-weight: var(--fw-medium);
+  }
+
+  .thesis-label :global(svg) {
+    color: var(--cryo);
   }
 
   .thesis {
@@ -36,7 +43,7 @@ import Icon from "../Icon.astro";
     font-size: var(--fs-display-md);
     line-height: var(--lh-snug);
     letter-spacing: var(--ls-tight);
-    color: var(--ink);
+    color: var(--ivory);
     margin: 0;
   }
 </style>

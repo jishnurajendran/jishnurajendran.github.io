@@ -1,15 +1,10 @@
 ---
-/**
- * Renders the "Research Interests" paragraph from about.md verbatim.
- * See aboutContent.ts's header comment for the exact (word-preserving)
- * transformation applied.
- */
 import { about } from "./aboutContent";
 ---
 
 <div class="research">
-  <h2 class="research__eyebrow" data-reveal="fade">Research interests</h2>
-  <p class="research__text" data-reveal="rise" set:html={about.researchInterestsHtml} />
+  <h2 class="research__eyebrow">Research interests</h2>
+  <p class="research__text" set:html={about.researchInterestsHtml} />
 </div>
 
 <style>
@@ -18,13 +13,13 @@ import { about } from "./aboutContent";
     font-size: var(--fs-caption);
     text-transform: uppercase;
     letter-spacing: var(--ls-widest);
-    color: var(--cream-60);
+    color: var(--gold);
     margin-bottom: var(--space-3);
   }
 
   .research__text {
     font-size: var(--fs-body-lg);
     line-height: var(--lh-relaxed);
-    color: var(--cream);
+    color: rgba(var(--ivory-rgb), 0.92);
   }
 </style>

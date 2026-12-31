@@ -1,8 +1,4 @@
 ---
-/**
- * Closing exhibit: contact. Links reuse the same socials.json Task 2 wires
- * into the footer — no new addresses invented here.
- */
 import socials from "../../data/socials.json";
 import Icon from "../Icon.astro";
 
@@ -12,26 +8,25 @@ const orcidUrl = `https://orcid.org/${socials.orcid_id}`;
 
 <div class="contact">
   <div class="contact__text">
-    <h2 class="contact__eyebrow" data-reveal="fade">
+    <h2 class="contact__eyebrow">
       <Icon name="mail" />
       Get in touch
     </h2>
-    <p class="contact__lead" data-reveal="rise">
-      <a href={`mailto:${socials.email}`} data-magnetic data-magnetic-strength="0.35">
+    <p class="contact__lead">
+      <a href={`mailto:${socials.email}`} data-magnetic data-magnetic-strength="0.3">
         <Icon name="mail" />
         {socials.email}
       </a>
     </p>
-    <ul class="contact__links" data-reveal-stagger="0.05">
-      <li data-reveal="rise"><a href={`https://github.com/${socials.github_username}`}>GitHub</a></li>
-      <li data-reveal="rise"><a href={orcidUrl}>ORCID</a></li>
-      <li data-reveal="rise"><a href={scholarUrl}>Google Scholar</a></li>
-      <li data-reveal="rise"><a href="/cv">Curriculum Vitae</a></li>
+    <ul class="contact__links">
+      <li><a href={`https://github.com/${socials.github_username}`}>GitHub</a></li>
+      <li><a href={orcidUrl}>ORCID</a></li>
+      <li><a href={scholarUrl}>Google Scholar</a></li>
+      <li><a href="/cv">Curriculum Vitae</a></li>
     </ul>
   </div>
   <img
     class="contact__portrait"
-    data-reveal="fade"
     src="/img/prof_pic.jpg"
     alt="Jishnu Rajendran"
     width="1080"
@@ -46,7 +41,7 @@ const orcidUrl = `https://orcid.org/${socials.orcid_id}`;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-8);
+    gap: var(--space-6);
   }
 
   .contact__text {
@@ -56,18 +51,19 @@ const orcidUrl = `https://orcid.org/${socials.orcid_id}`;
 
   .contact__portrait {
     flex-shrink: 0;
-    width: clamp(7rem, 14vw, 11rem);
-    height: clamp(7rem, 14vw, 11rem);
+    width: clamp(5.5rem, 10vw, 8rem);
+    height: clamp(5.5rem, 10vw, 8rem);
     object-fit: cover;
-    border-radius: var(--radius-lg);
-    border: var(--border-width) solid var(--cream-40);
+    border-radius: var(--radius-md);
+    border: var(--border-width) solid rgba(var(--gold-rgb), 0.45);
+    filter: contrast(1.04);
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 600px) {
     .contact {
       flex-direction: column-reverse;
       align-items: flex-start;
-      gap: var(--space-6);
+      gap: var(--space-5);
     }
   }
 
@@ -79,17 +75,14 @@ const orcidUrl = `https://orcid.org/${socials.orcid_id}`;
     font-size: var(--fs-caption);
     text-transform: uppercase;
     letter-spacing: var(--ls-widest);
-    color: var(--cream-60);
-    margin-bottom: var(--space-4);
+    color: var(--gold);
+    margin-bottom: var(--space-3);
   }
 
   .contact__lead {
     font-family: var(--font-display);
-    font-size: var(--fs-display-sm);
-    /* Extra clearance below the magnetic email pill — data-magnetic-strength
-     * 0.35 can pull the button several px toward the pointer, and a tight
-     * gap here reads as the button crowding .contact__links on approach. */
-    margin-bottom: var(--space-7);
+    font-size: clamp(1rem, 1.4vw, 1.25rem);
+    margin-bottom: var(--space-5);
     overflow-wrap: break-word;
     word-break: break-word;
   }
@@ -97,28 +90,32 @@ const orcidUrl = `https://orcid.org/${socials.orcid_id}`;
   .contact__lead a {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-3);
-    color: var(--cream);
-    padding: var(--space-3) var(--space-5);
-    border: var(--border-width) solid var(--accent-secondary);
-    border-radius: var(--radius-pill);
-    background: var(--accent-secondary-10);
-    will-change: transform;
+    gap: var(--space-2);
+    color: var(--ivory);
+    font-size: clamp(0.9rem, 1.1vw, 1.08rem);
+    white-space: nowrap;
+    padding: 0.65rem 1.15rem;
+    border: var(--border-width) solid var(--cryo);
+    border-radius: var(--radius-sm);
+    background: rgba(var(--cryo-rgb), 0.12);
+    text-decoration: none;
     transition:
       border-color var(--duration-fast) var(--ease-out-expo),
-      background-color var(--duration-fast) var(--ease-out-expo);
+      background-color var(--duration-fast) var(--ease-out-expo),
+      color var(--duration-fast) var(--ease-out-expo);
   }
 
   .contact__lead a:hover {
-    border-color: var(--cream);
-    background: var(--accent-secondary-20);
+    border-color: var(--gold);
+    background: rgba(var(--gold-rgb), 0.16);
+    color: var(--gold);
   }
 
   .contact__links {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-4);
-    font-size: var(--fs-body-sm);
+    gap: var(--space-3) var(--space-4);
+    font-size: var(--fs-caption);
     font-family: var(--font-mono);
     text-transform: uppercase;
     letter-spacing: var(--ls-wide);
@@ -128,13 +125,14 @@ const orcidUrl = `https://orcid.org/${socials.orcid_id}`;
   }
 
   .contact__links a {
-    color: var(--cream-80);
+    color: rgba(var(--ivory-rgb), 0.82);
     text-decoration: underline;
+    text-decoration-color: rgba(var(--cryo-rgb), 0.48);
     text-underline-offset: 0.25em;
-    transition: color var(--duration-fast);
   }
 
   .contact__links a:hover {
-    color: var(--cream);
+    color: var(--gold);
+    text-decoration-color: var(--gold);
   }
 </style>

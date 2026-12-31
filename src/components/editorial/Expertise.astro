@@ -1,63 +1,20 @@
 ---
-/**
- * The 13 expertise items from about.md, verbatim, as a staggered grid with
- * character-level kinetic typography on scroll-in. Constraint 2 (no
- * char-splitting) does NOT apply here — it governs publications/projects
- * only; PLAN.md names the expertise list as a legitimate splitText() use.
- *
- * Base layer is plain data-reveal-stagger/rise so the grid is fully usable
- * with zero JS or under reduced motion (motion.ts's hard gate snaps these
- * to end state immediately, and Cursor/split.ts scripts below additionally
- * self-check reduced-motion before ever calling splitText).
- */
 import { about } from "./aboutContent";
 ---
 
 <div class="expertise">
-  <h2 class="expertise__eyebrow" data-reveal="fade">Expertise</h2>
-  <ul class="expertise__grid" data-reveal-stagger="0.05">
+  <h2 class="expertise__eyebrow">Expertise</h2>
+  <ul class="expertise__grid">
     {
-      about.expertise.map((item) => (
-        <li class="expertise__item" data-reveal="rise" data-expertise-word>
-          {item}
+      about.expertise.map((item, idx) => (
+        <li class="expertise__item" class:list={[{ "expertise__item--highlight": idx < 2 }]}>
+          <span class="expertise__idx">{String(idx + 1).padStart(2, "0")}</span>
+          <span>{item}</span>
         </li>
       ))
     }
   </ul>
 </div>
-
-<script>
-  import { splitText } from "../../scripts/motion/split";
-  import gsap from "gsap";
-  import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-  gsap.registerPlugin(ScrollTrigger);
-
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  if (!reduced) {
-    const items = document.querySelectorAll<HTMLElement>("[data-expertise-word]");
-    items.forEach((item) => {
-      const split = splitText(item, { type: "words" });
-      if (split.words.length === 0) return;
-      gsap.set(split.words, { yPercent: 120, opacity: 0 });
-      ScrollTrigger.create({
-        trigger: item,
-        start: "top 88%",
-        onEnter: () => {
-          gsap.to(split.words, {
-            yPercent: 0,
-            opacity: 1,
-            duration: 0.6,
-            ease: "expo.out",
-            stagger: 0.03,
-          });
-        },
-        once: true,
-      });
-    });
-  }
-</script>
 
 <style>
   .expertise__eyebrow {
@@ -65,43 +22,52 @@ import { about } from "./aboutContent";
     font-size: var(--fs-caption);
     text-transform: uppercase;
     letter-spacing: var(--ls-widest);
-    color: var(--cream-60);
+    color: var(--gold);
     margin-bottom: var(--space-4);
   }
 
   .expertise__grid {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2) var(--space-3);
+    gap: var(--space-2);
     list-style: none;
     padding: 0;
     margin: 0;
   }
 
   .expertise__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
     font-family: var(--font-text);
     font-size: var(--fs-body-sm);
     line-height: var(--lh-normal);
-    padding: var(--space-2) var(--space-3);
-    background: var(--cream-10);
-    border: var(--border-width) solid var(--cream-20);
-    border-radius: var(--radius-pill);
-    color: var(--cream);
-    overflow: hidden;
+    padding: 0.42rem 0.78rem;
+    background: rgba(var(--obsidian-rgb), 0.65);
+    border: var(--border-width) solid rgba(var(--aluminium-rgb), 0.24);
+    border-radius: var(--radius-sm);
+    color: var(--ivory);
     transition:
-      transform var(--duration-fast) var(--ease-out-expo),
       border-color var(--duration-fast) var(--ease-out-expo),
-      background-color var(--duration-fast) var(--ease-out-expo);
+      background-color var(--duration-fast) var(--ease-out-expo),
+      transform var(--duration-fast) var(--ease-out-expo);
+  }
+
+  .expertise__item--highlight {
+    border-color: rgba(var(--cryo-rgb), 0.48);
+    background: rgba(var(--cryo-rgb), 0.08);
   }
 
   .expertise__item:hover {
-    transform: translateY(-2px);
-    border-color: var(--accent);
-    background: var(--cream-20);
+    transform: translateY(-1px);
+    border-color: var(--gold);
+    background: rgba(var(--gold-rgb), 0.1);
   }
 
-  .expertise__item :global(.word) {
-    display: inline-block;
-    will-change: transform, opacity;
+  .expertise__idx {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: rgba(var(--gold-rgb), 0.8);
+    font-variant-numeric: tabular-nums;
   }
 </style>

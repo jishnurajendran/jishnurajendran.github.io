@@ -18,7 +18,13 @@ const { id, color = "cream", label, wide = false } = Astro.props;
 
 <section
   class="editorial-section"
-  class:list={[{ "editorial-section--wide": wide, "editorial-section--ink": color === "ink" }]}
+  class:list={[
+    {
+      "editorial-section--wide": wide,
+      "editorial-section--ink": color === "ink",
+      "editorial-section--surface": color === "surface",
+    },
+  ]}
   id={id}
   data-section-wipe
   data-wipe-color={color === "ink" ? "cream" : "ink"}
@@ -37,6 +43,13 @@ const { id, color = "cream", label, wide = false } = Astro.props;
     background: var(--cream);
     color: var(--ink);
     border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .editorial-section--surface {
+    background: var(--glaze-surface);
+    color: var(--ink);
+    border-top: var(--border-width) solid var(--color-border-strong);
+    border-bottom: var(--border-width) solid var(--color-border-strong);
   }
 
   .editorial-section--ink {

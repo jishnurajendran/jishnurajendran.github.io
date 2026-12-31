@@ -145,11 +145,9 @@ export const fragmentShader = /* glsl */ `
     // bright passages sit). This is what carries structure, not the fringes.
     float mass = 0.5 + 0.5 * fbm(warp * 0.42 + vec3(0.0, 0.0, t * 0.3));
 
-    // Directional "light": a single off-center source biases one region of
-    // the canvas bright, giving a focal point and an implied direction of
-    // light instead of a uniform field (Renaissance chiaroscuro composition,
-    // not edge-to-edge texture).
-    vec2 lightPos = vec2(-0.32, 0.22) * vec2(aspect, 1.0);
+    // Directional "light" from the RIGHT side to match the right-edge 3D
+    // specular rim on the glazed turquoise buttons and badges.
+    vec2 lightPos = vec2(0.45, 0.08) * vec2(aspect, 1.0);
     float lightDist = length(p - lightPos);
     float light = smoothstep(1.15, 0.0, lightDist) * 0.55;
 
@@ -171,19 +169,24 @@ export const fragmentShader = /* glsl */ `
     vec3 duotone = mix(uCream, uInk, luminance);
 
     // Ambient tint: the off-center directional light source (uInk/uCream
-    // chiaroscuro's brightest passage) carries a faint Tokiwa cast instead
-    // of staying neutral — the everyday accent doing quiet structural work,
-    // never more than a wash.
-    duotone = mix(duotone, uAccent, clamp(light * 0.22, 0.0, 0.16));
+    // chiaroscuro's brightest passage) carries a faint accent glaze cast
+    // instead of staying neutral.
+    duotone = mix(duotone, uAccent, clamp(light * 0.24, 0.0, 0.18));
 
-    // Akane restricted to a small, genuinely local glint right at the
-    // pointer position on already-bright ground — not a broad smoothstep
-    // over general highlights, which was leaking a color cast across large
-    // areas of the frame in an earlier pass. This is the one interactive
-    // moment, so it gets the sparing-highlight accent, not the ambient one.
-    float localPointer = smoothstep(0.12, 0.0, distToPointer);
-    float glint = localPointer * smoothstep(0.75, 1.0, luminance);
-    vec3 color = mix(duotone, uAccentSecondary, clamp(glint * 0.5, 0.0, 0.3));
+    // Smooth ceramic specular reflection: a tight, glossy sheen cresting
+    // along the brightest phase-field ridges near the directional light,
+    // like studio light glancing off a glazed turquoise pot.
+    float ridge = smoothstep(0.55, 0.95, 0.5 + 0.5 * fringes);
+    float glazeSpec = pow(clamp(light * 1.45 * ridge, 0.0, 1.0), 3.6);
+    vec3 glazeHighlight = mix(uAccent, vec3(0.94, 0.99, 0.98), 0.62);
+    duotone = mix(duotone, glazeHighlight, clamp(glazeSpec * 0.55, 0.0, 0.42));
+
+    // Local pointer glint: a smooth specular bead following the pointer
+    // over the brighter ridges, evoking light shifting across curved glaze.
+    float localPointer = smoothstep(0.18, 0.0, distToPointer);
+    float glint = localPointer * smoothstep(0.55, 0.95, luminance);
+    vec3 glintColor = mix(uAccentSecondary, vec3(0.96, 1.0, 0.99), 0.35);
+    vec3 color = mix(duotone, glintColor, clamp(glint * 0.62, 0.0, 0.48));
 
     // Gentle vignette toward the canvas edges keeps focus centered, echoing
     // a framed composition rather than an edge-to-edge effect.

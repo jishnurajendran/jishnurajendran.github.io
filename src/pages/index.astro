@@ -79,12 +79,14 @@ const roles = ["Quantum Researcher", "Quantum Algorithms", "Hardware Theory"];
   gsap.registerPlugin(ScrollTrigger);
   initMotion();
 
+  // Temperature zooms OUTWARD with the camera: 12 mK at the coherent quantum
+  // core / sapphire die (top) -> 15 mK -> 100 mK -> 4 K -> 300 K full system.
   const STAGE_TEMPS = [
-    { p: 0.0, text: "300 K", cold: false },
-    { p: 0.24, text: "50 K", cold: false },
-    { p: 0.5, text: "4 K", cold: false },
-    { p: 0.78, text: "15 mK", cold: true },
-    { p: 1.0, text: "12 mK", cold: true },
+    { p: 0.0, kelvin: 0.012 },
+    { p: 0.24, kelvin: 0.015 },
+    { p: 0.5, kelvin: 0.1 },
+    { p: 0.78, kelvin: 4.0 },
+    { p: 1.0, kelvin: 300.0 },
   ];
 
   function formatTemp(p: number): { text: string; cold: boolean } {
@@ -94,16 +96,16 @@ const roles = ["Quantum Researcher", "Quantum Algorithms", "Hardware Theory"];
     }
     const a = STAGE_TEMPS[idx];
     const b = STAGE_TEMPS[Math.min(idx + 1, STAGE_TEMPS.length - 1)];
-    const t = (p - a.p) / Math.max(0.0001, b.p - a.p);
-    if (p < 0.78) {
-      const kA = parseFloat(a.text);
-      const kB = b.cold ? 0.015 : parseFloat(b.text);
-      const val = kA + (kB - kA) * t;
-      return val >= 1 ? { text: `${val.toFixed(0)} K`, cold: false } : { text: `${Math.round(val * 1000)} mK`, cold: true };
+    const t = Math.max(0, Math.min(1, (p - a.p) / Math.max(0.0001, b.p - a.p)));
+    // Log-space interpolation feels natural across 4 orders of magnitude (12 mK -> 300 K)
+    const kelvin = Math.exp(Math.log(a.kelvin) + (Math.log(b.kelvin) - Math.log(a.kelvin)) * t);
+    if (kelvin < 1.0) {
+      return { text: `${Math.round(kelvin * 1000)} mK`, cold: true };
     }
-    const mkA = parseFloat(a.text);
-    const mkB = parseFloat(b.text);
-    return { text: `${Math.round(mkA + (mkB - mkA) * t)} mK`, cold: true };
+    return {
+      text: `${kelvin < 10 ? kelvin.toFixed(1) : Math.round(kelvin)} K`,
+      cold: kelvin < 15,
+    };
   }
 
   const tempEl = document.getElementById("cryo-temp-readout");
@@ -289,12 +291,12 @@ const roles = ["Quantum Researcher", "Quantum Algorithms", "Hardware Theory"];
   :global(.cad-tag__meta) {
     display: flex;
     flex-direction: column;
-    padding: 0.22rem 0.48rem;
-    background: rgba(16, 18, 22, 0.76);
-    border: 1px solid rgba(168, 178, 188, 0.28);
+    padding: 0.24rem 0.52rem;
+    background: rgba(16, 18, 22, 0.9);
+    border: 1px solid rgba(168, 178, 188, 0.38);
     border-radius: 2px;
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
 
   :global(.cad-tag__meta strong) {

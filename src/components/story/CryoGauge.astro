@@ -1,21 +1,22 @@
 ---
 /**
  * Minimal cryogenic stage indicator replacing the conventional scroll bar.
- * Maps cleanly to the 5 personal-site chapters (300 K down to 12 mK).
+ * Starts zoomed in at the 12 mK quantum core at the top of the page and zooms
+ * outward through the cryostat stages to the full 300 K system at the bottom.
  */
 const STAGES = [
-  { id: "ch-intro", label: "300 K", sub: "Intro" },
-  { id: "ch-research", label: "50 K", sub: "Research" },
-  { id: "ch-about", label: "4 K", sub: "Focus" },
-  { id: "ch-pubs", label: "15 mK", sub: "Papers" },
-  { id: "ch-qec", label: "12 mK", sub: "Contact" },
+  { id: "ch-intro", label: "12 mK", sub: "Core" },
+  { id: "ch-research", label: "15 mK", sub: "MXC" },
+  { id: "ch-about", label: "100 mK", sub: "Cold" },
+  { id: "ch-pubs", label: "4 K", sub: "Cryo" },
+  { id: "ch-qec", label: "300 K", sub: "System" },
 ] as const;
 ---
 
 <aside class="cryo-gauge" id="cryo-gauge" aria-label="Cryogenic scroll progress">
   <div class="cryo-gauge__readout">
     <span class="cryo-gauge__kicker">STAGE TEMP</span>
-    <span class="cryo-gauge__temp" id="cryo-temp-readout">300 K</span>
+    <span class="cryo-gauge__temp is-cold" id="cryo-temp-readout">12 mK</span>
   </div>
 
   <div class="cryo-gauge__rail">
@@ -111,7 +112,7 @@ const STAGES = [
     height: 100%;
     transform-origin: top center;
     transform: scaleY(0);
-    background: linear-gradient(180deg, var(--gold) 0%, var(--aluminium) 45%, var(--cryo) 100%);
+    background: linear-gradient(180deg, var(--cryo) 0%, var(--aluminium) 52%, var(--gold) 100%);
   }
 
   .cryo-gauge__stops {
@@ -173,8 +174,8 @@ const STAGES = [
   }
 
   .cryo-gauge__stop.is-passed .cryo-gauge__dot {
-    border-color: var(--gold);
-    background: rgba(var(--gold-rgb), 0.35);
+    border-color: var(--cryo);
+    background: rgba(var(--cryo-rgb), 0.32);
   }
 
   .cryo-gauge__stop.is-active .cryo-gauge__dot {
@@ -182,6 +183,12 @@ const STAGES = [
     background: var(--cryo);
     transform: scale(1.22);
     box-shadow: 0 0 10px rgba(var(--cryo-rgb), 0.75);
+  }
+
+  .cryo-gauge__stops li:last-child .cryo-gauge__stop.is-active .cryo-gauge__dot {
+    border-color: var(--gold);
+    background: var(--gold);
+    box-shadow: 0 0 10px rgba(var(--gold-rgb), 0.75);
   }
 
   @media (max-width: 960px) {

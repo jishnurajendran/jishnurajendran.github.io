@@ -100,10 +100,11 @@ const STOPS = [
 
   .journey-rail__track {
     position: absolute;
-    top: 0.65rem;
-    bottom: 0.65rem;
+    top: 0.85rem;
+    bottom: 0.85rem;
     right: 4px;
     width: 2px;
+    z-index: 0;
     background: rgba(var(--aluminium-rgb), 0.22);
     border-radius: 2px;
     overflow: hidden;
@@ -120,15 +121,23 @@ const STOPS = [
   .journey-rail__stops {
     display: flex;
     flex-direction: column;
+    align-items: flex-end;
     gap: 1.15rem;
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
+  .journey-rail__stops li {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+  }
+
   .journey-rail__stop {
     display: inline-flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 0.55rem;
     background: none;
     border: none;
@@ -153,6 +162,9 @@ const STOPS = [
   }
 
   .journey-rail__dot {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
     width: 10px;
     height: 10px;
     border-radius: 999px;

@@ -11,6 +11,7 @@ I am a quantum technology researcher and specialist at [QpiAI India Pvt Ltd](htt
 ### **Expertise**
 
 - `Quantum Computation`
+- `Quantum Algorithms`
 - `Superconducting Qubit Device Theory`
 - `Hamiltonian Engineering & Circuit QED`
 - `Fluxonium Qubits`

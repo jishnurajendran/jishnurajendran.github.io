@@ -37,7 +37,8 @@ const { targetId } = Astro.props;
   .reading-progress__bar {
     height: 100%;
     width: 100%;
-    background: var(--accent);
+    background: var(--glaze-bg);
+    box-shadow: 0 1px 6px color-mix(in srgb, var(--accent), transparent 45%);
     transform: scaleX(0);
     transform-origin: left center;
     will-change: transform;

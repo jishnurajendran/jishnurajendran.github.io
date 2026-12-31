@@ -1,9 +1,9 @@
 ---
 const THEMES = [
-  { id: "current", label: "Vibrant" },
+  { id: "current", label: "Obsidian" },
+  { id: "raw-clay", label: "Raw Clay" },
+  { id: "vibrant", label: "Vibrant" },
   { id: "classic", label: "Classic" },
-  { id: "vibrant-red", label: "Vibrant · Red" },
-  { id: "vibrant-muted", label: "Vibrant · Muted" },
 ] as const;
 ---
 
@@ -56,9 +56,16 @@ const THEMES = [
   }
 
   .palette-switcher button[aria-pressed="true"] {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     background: var(--accent);
     border-color: var(--accent);
-    color: var(--cream);
+    color: var(--color-on-accent);
+  }
+
+  .palette-switcher button[aria-pressed="true"]::before {
+    display: none;
   }
 
   @media print {

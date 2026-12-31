@@ -177,8 +177,9 @@ function isOwnerAuthor(name: string) {
     border: none;
     padding: 0;
     text-decoration: underline;
-    text-decoration-color: currentColor;
-    text-underline-offset: 0.2em;
+    text-decoration-color: var(--color-link-underline, currentColor);
+    text-decoration-thickness: max(1.5px, 0.08em);
+    text-underline-offset: 0.22em;
     cursor: pointer;
   }
 

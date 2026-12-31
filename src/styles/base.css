@@ -70,9 +70,9 @@ samp {
 a {
   color: var(--color-link);
   text-decoration-line: underline;
-  text-decoration-color: currentColor;
-  text-decoration-thickness: max(1px, 0.05em);
-  text-underline-offset: 0.2em;
+  text-decoration-color: var(--color-link-underline, currentColor);
+  text-decoration-thickness: max(1.5px, 0.08em);
+  text-underline-offset: 0.22em;
   transition:
     color var(--duration-fast) var(--ease-out-power3),
     text-decoration-color var(--duration-fast) var(--ease-out-power3);
@@ -81,6 +81,7 @@ a {
 a:hover,
 a:focus-visible {
   color: var(--color-link-hover);
+  text-decoration-color: var(--accent);
 }
 
 hr {
@@ -193,8 +194,8 @@ hr {
   inset: 0;
   z-index: var(--z-grain);
   pointer-events: none;
-  opacity: 0.03;
-  mix-blend-mode: multiply;
+  opacity: 0.025;
+  mix-blend-mode: screen;
 }
 
 @media print {

@@ -1,29 +1,43 @@
 /**
  * Design tokens — single source of truth for color, type, spacing, motion.
- * Global Constraint 1: exactly --ink, --cream, plus --accent (primary,
- * general UI) and --accent-secondary (sparing CTA/highlight use only).
- * No other hardcoded color may appear anywhere else in the codebase — every
- * later task must consume tokens from here (verified visually on /styleguide).
+ * Default identity: Precision Engineering / Scientific Editorial ("Quantum
+ * Computer Assembly & Cryogenic Descent").
+ *   Obsidian:  #101216  (primary ground)
+ *   Ivory:     #F0EDE5  (primary foreground text)
+ *   Gold:      #C7A36A  (gold-plated copper — primary accent)
+ *   Aluminium: #A8B2BC  (structural hairlines, technical callouts)
+ *   Cryo blue: #79C8E5  (millikelvin signals, microwave pulses, links)
  */
 
 :root {
   /* ---------------------------------------------------------------------
-   * Color — duotone core + derived alphas
+   * Named precision palette
    * ------------------------------------------------------------------- */
-  /* Sanzo Wada, "A Dictionary of Color Combinations" (1933), plate "Madder
-   * Red & Evergreen" (Akane/Tokiwa) — digitized at colorcombinations.org
-   * (CC-BY-4.0). Tokiwa is the everyday accent (7.01:1 on --cream); Akane
-   * is the sparing emphasis accent (4.51:1 on --cream — AA floor for normal
-   * text, so it stays out of body links/copy and only carries CTAs/glints). */
-  --ink: #2b2b2b; /* Sumi (墨) — ink black */
-  --cream: #eae1cc; /* Suna-iro (砂色) — sand */
-  --accent: #344e3d; /* Tokiwa (常磐) — evergreen */
-  --accent-secondary: #b23b3b; /* Akane (茜) — madder red */
+  --obsidian: #101216;
+  --ivory: #f0ede5;
+  --gold: #c7a36a;
+  --aluminium: #a8b2bc;
+  --cryo: #79c8e5;
 
-  --ink-rgb: 43, 43, 43;
-  --cream-rgb: 234, 225, 204;
-  --accent-rgb: 52, 78, 61;
-  --accent-secondary-rgb: 178, 59, 59;
+  --obsidian-rgb: 16, 18, 22;
+  --ivory-rgb: 240, 237, 229;
+  --gold-rgb: 199, 163, 106;
+  --aluminium-rgb: 168, 178, 188;
+  --cryo-rgb: 121, 200, 229;
+
+  /* ---------------------------------------------------------------------
+   * Core semantic mapping (preserves legacy --ink/--cream/--accent names
+   * so all secondary routes adapt automatically)
+   * ------------------------------------------------------------------- */
+  --ink: var(--ivory);
+  --cream: var(--obsidian);
+  --accent: var(--gold);
+  --accent-secondary: var(--cryo);
+
+  --ink-rgb: 240, 237, 229;
+  --cream-rgb: 16, 18, 22;
+  --accent-rgb: 199, 163, 106;
+  --accent-secondary-rgb: 121, 200, 229;
 
   --ink-05: rgba(var(--ink-rgb), 0.05);
   --ink-10: rgba(var(--ink-rgb), 0.1);
@@ -57,67 +71,46 @@
   --accent-secondary-60: rgba(var(--accent-secondary-rgb), 0.6);
   --accent-secondary-80: rgba(var(--accent-secondary-rgb), 0.8);
 
-  /* Semantic aliases — always resolve to the tokens above */
-  --color-bg: var(--cream);
-  /* Surface/border ride on --accent (Tokiwa), not neutral ink, so cards,
-   * rules, and dividers carry the palette instead of reading as plain gray
-   * chrome — the vibrant identity should be visible in structure, not just
-   * text. --color-overlay stays ink (it scrims full-bleed sections, not a
-   * bordered box, so a green cast there would misread as a filter). */
-  --color-surface: var(--accent-10); /* cards/panels — one step off the page bg */
-  --color-overlay: var(--ink-80); /* scrim for section wipes / hero transitions */
-  --color-fg: var(--ink);
-  --color-border: var(--accent-20);
-  --color-border-strong: var(--accent-40);
-  --color-muted: var(--ink-70); /* 4.69:1 on --cream — measured AA pass */
-  --color-link: var(--accent);
-  --color-link-hover: var(--accent-secondary); /* Akane pop on hover/focus */
-  /* Derived accent depth — color-mix of existing tokens only, so the
-   * duotone + one-accent constraint holds. Use where a plain accent hover
-   * is too light (pressed states, selected chips). */
-  --accent-strong: color-mix(in srgb, var(--accent), var(--ink) 25%);
-  --accent-secondary-strong: color-mix(in srgb, var(--accent-secondary), var(--ink) 25%);
-  --color-selection-bg: var(--ink);
-  --color-selection-fg: var(--cream);
-  --color-focus-ring: var(--accent);
+  /* Semantic aliases */
+  --color-bg: var(--obsidian);
+  --color-surface: rgba(var(--ivory-rgb), 0.04);
+  --color-surface-elevated: rgba(20, 24, 31, 0.78);
+  --color-overlay: rgba(var(--obsidian-rgb), 0.86);
+  --color-fg: var(--ivory);
+  --color-border: rgba(var(--aluminium-rgb), 0.2);
+  --color-border-strong: rgba(var(--gold-rgb), 0.48);
+  --color-muted: rgba(var(--ivory-rgb), 0.68);
+  --color-link: var(--cryo);
+  --color-link-underline: rgba(var(--cryo-rgb), 0.45);
+  --color-link-hover: var(--gold);
+  --color-on-accent: var(--obsidian);
+  --accent-strong: color-mix(in srgb, var(--accent), var(--ivory) 18%);
+  --accent-secondary-strong: color-mix(in srgb, var(--accent-secondary), var(--ivory) 18%);
+  --color-selection-bg: var(--gold);
+  --color-selection-fg: var(--obsidian);
+  --color-focus-ring: var(--cryo);
   --focus-ring-width: 2px;
   --focus-ring-offset: 3px;
 
-  /* Syntax highlighting (Shiki) — Task 7 maps tokens to this ramp instead of
-   * inventing new colors. Ink at graded alphas for structure/punctuation,
-   * full ink for identifiers/plain text, and --accent reserved for the two
-   * highest-signal token classes (keywords, strings) so the accent stays
-   * "one accent" in spirit even inside code blocks. */
-  /* Task 7 fix: --code-comment at ink-40 measured ~2.28:1 against the
-   * composited --code-bg (ink-05 over --cream) — fails WCAG AA (4.5:1) for
-   * normal text. Auditing the whole ramp the same way (composited over
-   * --code-bg, not over --cream) also failed --code-punctuation (ink-60,
-   * ~3.83:1) and --code-string (accent-80, ~3.62:1). All three are bumped
-   * to the next step that clears 4.5:1; see task-7-report.md for the
-   * measured numbers. --code-fg, --code-keyword, --code-function and
-   * --code-number already passed and are unchanged. */
-  /* Task 8 fix (deferred-minor T7): the round-1 AA bump pushed --code-punctuation
-   * to ink-80 (~6.92:1) while --code-number stayed at ink-70 (~5.10:1),
-   * inverting the intended visual hierarchy (punctuation should recede below
-   * numeric literals, not outrank them). Bringing --code-punctuation down to
-   * ink-75 restores punctuation < number while staying clear of the ink-70
-   * AA floor already measured for this stack (5.10:1 at ink-70; ink-75 is a
-   * heavier, still-passing weight in between). */
-  /* Vibrant-palette re-audit: with the new --ink/--cream, --code-comment at
-   * ink-70 measured ~4.496:1 against --code-bg — just under the 4.5:1 floor.
-   * Bumped to ink-75 (matches --code-punctuation's weight, ~5.16:1) to clear
-   * it. --code-string/--code-keyword now derive from Tokiwa (~5.73:1 /
-   * ~6.42:1 against --code-bg) — comfortably passing, and deliberately NOT
-   * Akane: --accent-secondary is reserved for CTA/highlight use, not body
-   * code text. --code-fg/--code-number re-measured and still pass unchanged. */
-  --code-bg: var(--ink-05);
-  --code-fg: var(--ink-90);
-  --code-comment: var(--ink-75);
-  --code-punctuation: var(--ink-75);
-  --code-keyword: var(--accent);
-  --code-string: rgba(var(--accent-rgb), 0.95);
-  --code-function: var(--ink-90);
-  --code-number: var(--ink-80);
+  /* Cryo/gold technical surface helpers (compatibility with existing components) */
+  --glaze-bg: linear-gradient(270deg, rgba(199, 163, 106, 0.24) 0%, rgba(199, 163, 106, 0.14) 100%);
+  --glaze-bg-soft: rgba(var(--aluminium-rgb), 0.06);
+  --glaze-border: rgba(var(--aluminium-rgb), 0.24);
+  --glaze-shadow: none;
+  --glaze-shadow-hover: 0 0 0 1px rgba(var(--gold-rgb), 0.42);
+  --glaze-specular: none;
+  --glaze-sheen: none;
+  --glaze-surface: rgba(var(--ivory-rgb), 0.035);
+
+  /* Syntax highlighting (Shiki) — dark obsidian ramp */
+  --code-bg: rgba(var(--ivory-rgb), 0.05);
+  --code-fg: rgba(var(--ivory-rgb), 0.92);
+  --code-comment: rgba(var(--aluminium-rgb), 0.65);
+  --code-punctuation: rgba(var(--aluminium-rgb), 0.8);
+  --code-keyword: var(--gold);
+  --code-string: var(--cryo);
+  --code-function: var(--ivory);
+  --code-number: rgba(var(--gold-rgb), 0.9);
 
   /* ---------------------------------------------------------------------
    * Type — families (see fonts.css for @font-face)
@@ -126,30 +119,26 @@
   --font-text: "Satoshi", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  /* Fluid type scale — clamp(min, preferred, max). Hero name scales from
-   * 2.5rem at narrow widths up to a 6.5rem ceiling — bigger than
-   * --fs-display-xl (4.5rem) for hierarchy, without dominating the viewport
-   * on large screens. */
-  --fs-hero: clamp(2.5rem, 5vw + 2rem, 6.5rem);
-  --fs-display-xl: clamp(2.25rem, 5vw, 4.5rem);
-  --fs-display-lg: clamp(1.85rem, 3.5vw, 3.25rem);
-  --fs-display-md: clamp(1.5rem, 2.5vw, 2.25rem);
-  --fs-display-sm: clamp(1.2rem, 1.8vw, 1.6rem);
-  --fs-body-xl: clamp(1.15rem, 1.2vw + 0.8rem, 1.35rem);
-  --fs-body-lg: clamp(1.05rem, 0.6vw + 0.85rem, 1.15rem);
+  --fs-hero: clamp(2.4rem, 4.6vw + 1.4rem, 5.2rem);
+  --fs-display-xl: clamp(2.1rem, 4.4vw, 3.9rem);
+  --fs-display-lg: clamp(1.7rem, 3.2vw, 2.85rem);
+  --fs-display-md: clamp(1.35rem, 2.2vw, 2rem);
+  --fs-display-sm: clamp(1.1rem, 1.6vw, 1.45rem);
+  --fs-body-xl: clamp(1.12rem, 1.1vw + 0.75rem, 1.32rem);
+  --fs-body-lg: clamp(1.02rem, 0.5vw + 0.82rem, 1.12rem);
   --fs-body-md: 1rem;
   --fs-body-sm: 0.875rem;
   --fs-caption: 0.75rem;
-  --fs-mono: 0.875rem;
+  --fs-mono: 0.85rem;
 
-  --lh-tight: 1.05;
+  --lh-tight: 1.06;
   --lh-snug: 1.2;
   --lh-normal: 1.5;
   --lh-relaxed: 1.7;
 
-  --ls-tight: -0.03em;
+  --ls-tight: -0.025em;
   --ls-normal: 0;
-  --ls-wide: 0.04em;
+  --ls-wide: 0.05em;
   --ls-widest: 0.16em;
 
   --fw-light: 300;
@@ -174,23 +163,20 @@
   --space-11: 12rem;
   --space-12: 16rem;
 
-  /* Fluid section rhythm */
-  --space-section: clamp(2.5rem, 4.5vw, 4.5rem);
-  --space-gutter: clamp(1.25rem, 5vw, 4rem);
+  --space-section: clamp(3rem, 5vw, 5.5rem);
+  --space-gutter: clamp(1.25rem, 4.5vw, 3.75rem);
 
   /* ---------------------------------------------------------------------
    * Layout
    * ------------------------------------------------------------------- */
   --max-width-content: 54rem;
-  --max-width-wide: 72rem;
+  --max-width-wide: 78rem;
   --max-width-full: 96rem;
-  /* Prose measure — cap long-form line length for readability. ch-based
-   * so it scales with the body font actually in use. */
-  --measure: 68ch;
+  --measure: 64ch;
   --border-width: 1px;
   --radius-sm: 2px;
   --radius-md: 6px;
-  --radius-lg: 14px;
+  --radius-lg: 12px;
   --radius-pill: 999px;
 
   /* ---------------------------------------------------------------------
@@ -207,7 +193,7 @@
   --z-toast: 70;
 
   /* ---------------------------------------------------------------------
-   * Motion — easing + duration tokens (consumed by Task 3's motion core)
+   * Motion — easing + duration tokens
    * ------------------------------------------------------------------- */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-power3: cubic-bezier(0.215, 0.61, 0.355, 1);
@@ -215,13 +201,9 @@
   --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-linear: linear;
 
-  /* ---------------------------------------------------------------------
-   * Elevation — ink-derived shadows only, no new colors. Kept subtle to
-   * match the flat duotone surface language; --shadow-3 is the ceiling.
-   * ------------------------------------------------------------------- */
-  --shadow-1: 0 1px 2px rgba(var(--ink-rgb), 0.06);
-  --shadow-2: 0 4px 12px rgba(var(--ink-rgb), 0.08);
-  --shadow-3: 0 12px 32px rgba(var(--ink-rgb), 0.12);
+  --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.42);
+  --shadow-3: 0 20px 48px rgba(0, 0, 0, 0.56);
 
   --duration-instant: 100ms;
   --duration-fast: 200ms;
@@ -232,50 +214,86 @@
 }
 
 /* ---------------------------------------------------------------------
- * Palette presets — previewed via the dev-only PaletteSwitcher, which
- * sets [data-theme] on <html>. "current" is just the :root above (the
- * vibrant Akane/Tokiwa palette is now the site default — no override
- * needed). Each block only overrides the base color vars; every derived
- * alpha/color-mix token recomputes from them automatically.
+ * Alternative palettes (preserved in dev-only PaletteSwitcher)
  * ------------------------------------------------------------------- */
 
+[data-theme="raw-clay"] {
+  --ink: #4e1e0a;
+  --cream: #d0b7a3;
+  --accent: #2aa29a;
+  --accent-secondary: #2aa29a;
+
+  --ink-rgb: 78, 30, 10;
+  --cream-rgb: 208, 183, 163;
+  --accent-rgb: 42, 162, 154;
+  --accent-secondary-rgb: 42, 162, 154;
+
+  --color-bg: var(--cream);
+  --color-fg: var(--ink);
+  --color-surface: var(--accent-10);
+  --color-surface-elevated: rgba(208, 183, 163, 0.9);
+  --color-border: var(--accent-20);
+  --color-border-strong: var(--accent-40);
+  --color-muted: var(--ink-80);
+  --color-link: var(--ink);
+  --color-link-underline: var(--accent);
+  --color-link-hover: color-mix(in srgb, var(--accent), var(--ink) 45%);
+  --color-on-accent: var(--ink);
+  --color-selection-bg: var(--ink);
+  --color-selection-fg: var(--cream);
+  --color-focus-ring: var(--accent);
+}
+
+[data-theme="vibrant"] {
+  --ink: #2b2b2b;
+  --cream: #eae1cc;
+  --accent: #344e3d;
+  --accent-secondary: #b23b3b;
+
+  --ink-rgb: 43, 43, 43;
+  --cream-rgb: 234, 225, 204;
+  --accent-rgb: 52, 78, 61;
+  --accent-secondary-rgb: 178, 59, 59;
+
+  --color-bg: var(--cream);
+  --color-fg: var(--ink);
+  --color-surface: var(--accent-10);
+  --color-surface-elevated: rgba(234, 225, 204, 0.92);
+  --color-border: var(--accent-20);
+  --color-border-strong: var(--accent-40);
+  --color-muted: var(--ink-70);
+  --color-link: var(--accent);
+  --color-link-underline: currentColor;
+  --color-link-hover: var(--accent-secondary);
+  --color-on-accent: var(--cream);
+  --color-selection-bg: var(--ink);
+  --color-selection-fg: var(--cream);
+  --color-focus-ring: var(--accent);
+}
+
 [data-theme="classic"] {
-  /* The site's previous duotone, kept selectable for comparison. No
-   * secondary accent existed in this palette, so it just reuses --accent. */
-  --ink: #1a201c; /* Deep Charcoal Pine (Sanzo Wada #348) */
-  --cream: #f5f3ec; /* Warm Soft Washi Parchment (Sanzo Wada #2) */
-  --accent: #485c4b; /* Calm Muted Pine Patina (Sanzo Wada #218) */
+  --ink: #1a201c;
+  --cream: #f5f3ec;
+  --accent: #485c4b;
   --accent-secondary: #485c4b;
 
   --ink-rgb: 26, 32, 28;
   --cream-rgb: 245, 243, 236;
   --accent-rgb: 72, 92, 75;
   --accent-secondary-rgb: 72, 92, 75;
-}
 
-[data-theme="vibrant-red"] {
-  --ink: #2b2b2b;
-  --cream: #eae1cc;
-  --accent: #b23b3b; /* Akane — everyday accent, bolder/warmer */
-  --accent-secondary: #344e3d; /* Tokiwa — sparing CTA accent */
-
-  --ink-rgb: 43, 43, 43;
-  --cream-rgb: 234, 225, 204;
-  --accent-rgb: 178, 59, 59;
-  --accent-secondary-rgb: 52, 78, 61;
-}
-
-[data-theme="vibrant-muted"] {
-  --ink: #2b2b2b;
-  --cream: #eae1cc;
-  /* Both accents pre-mixed 18% toward --ink (linear sRGB blend, same
-   * math as color-mix(in srgb, ...) — precomputed so the flat hex and
-   * the *-rgb triplet used by the alpha ramp stay exactly in sync). */
-  --accent: #32483a;
-  --accent-secondary: #9a3838;
-
-  --ink-rgb: 43, 43, 43;
-  --cream-rgb: 234, 225, 204;
-  --accent-rgb: 50, 72, 58;
-  --accent-secondary-rgb: 154, 56, 56;
+  --color-bg: var(--cream);
+  --color-fg: var(--ink);
+  --color-surface: var(--accent-10);
+  --color-surface-elevated: rgba(245, 243, 236, 0.92);
+  --color-border: var(--accent-20);
+  --color-border-strong: var(--accent-40);
+  --color-muted: var(--ink-70);
+  --color-link: var(--accent);
+  --color-link-underline: currentColor;
+  --color-link-hover: var(--accent-secondary);
+  --color-on-accent: var(--cream);
+  --color-selection-bg: var(--ink);
+  --color-selection-fg: var(--cream);
+  --color-focus-ring: var(--accent);
 }

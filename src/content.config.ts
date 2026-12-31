@@ -37,7 +37,7 @@ const publications = defineCollection({
 });
 
 const posts = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/posts' }),
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/posts' }),
   schema: z.object({
     title: z.string(),
     date: z.date(),
@@ -45,6 +45,7 @@ const posts = defineCollection({
     tags: z.union([z.string(), z.array(z.string())]).optional(),
     categories: z.union([z.string(), z.array(z.string())]).optional(),
     thumbnail: z.string().optional(),
+    interactiveScene: z.enum(['fluxonium-bilayer']).optional(),
   }),
 });
 

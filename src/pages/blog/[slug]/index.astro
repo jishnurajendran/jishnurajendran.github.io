@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import PostLayout from "../../../components/post/PostLayout.astro";
+import FluxoniumBlogJourney from "../../../components/post/FluxoniumBlogJourney.astro";
 
 export async function getStaticPaths() {
   const posts = await getCollection("posts");
@@ -14,6 +15,12 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<PostLayout entry={post}>
-  <Content />
-</PostLayout>
+{post.data.interactiveScene === "fluxonium-bilayer" ? (
+  <FluxoniumBlogJourney entry={post}>
+    <Content />
+  </FluxoniumBlogJourney>
+) : (
+  <PostLayout entry={post}>
+    <Content />
+  </PostLayout>
+)}

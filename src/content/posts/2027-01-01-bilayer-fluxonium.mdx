@@ -1,0 +1,86 @@
+---
+title: "Bilayer Fluxonium: From Classical Pendulums to a Flat Quantum Frequency"
+date: 2027-01-01
+description: "A visual journey through the flip-chip bilayer fluxonium — comparing it with coupled pendulums and seeing how quantum tunneling and symmetry flatten its transition frequency."
+tags:
+  - Fluxonium
+  - Superconducting Qubits
+  - Quantum Mechanics
+interactiveScene: fluxonium-bilayer
+---
+
+import StoryChapter from "../../components/post/StoryChapter.astro";
+
+<StoryChapter id="ch-intro" index={0} kicker="01 · Classical Intuition" variant="hero">
+
+<h1 class="flux-hero-title">Bilayer Fluxonium</h1>
+
+<p class="flux-hero-lead">
+  Start with a simple pendulum tied to a soft torsion spring. Flip and stack two superconducting versions face to face, and geometry begins to reshape how a quantum frequency responds to a magnetic field.
+</p>
+
+<p class="flux-scroll-cue">
+  <span class="flux-scroll-cue__line" aria-hidden="true"></span>
+  Scroll to explore
+</p>
+
+</StoryChapter>
+
+<StoryChapter id="ch-single" index={1} kicker="02 · Single Fluxonium" heading="The Spring-Loaded Pendulum">
+
+A pendulum bob swinging under gravity rests in a cosine valley; adding a soft torsion spring wraps a gentle parabola around it.
+
+In a superconducting **fluxonium**, the phase across a small Josephson junction plays the role of angle ($\varphi_i$), charging energy ($E_C$) acts as inertia, the junction ($E_J$) provides the cosine gravity, and a long superinductor array ($E_L$) is the torsion spring. Twisting an external magnetic flux $f_i = \Phi_i/\Phi_0$ shifts the balance—at half flux ($f_i = \tfrac{1}{2}$), the single valley splits into two mirror-image wells.
+
+$$
+H_i = 4E_C n_i^2 + \tfrac{1}{2} E_L \varphi_i^2 - E_J \cos(\varphi_i - 2\pi f_i)
+$$
+
+</StoryChapter>
+
+<StoryChapter id="ch-bilayer" index={2} kicker="03 · Flip-Chip Geometry" heading="Flip, Rotate, and Stack">
+
+Now take two matched fluxonium chips and mount **Chip A** face-down above **Chip B** on superconducting bump bonds, rotated by $180^\circ$ in the plane. Each small junction sits directly opposite the other circuit’s superinductor array.
+
+Across the narrow gap, their facing pads couple capacitively ($J_{\mathrm{cap}}$) while their overlapping loops couple inductively ($J_{\mathrm{ind}}$). Because the two loops face in opposite directions, a single uniform magnetic field threads equal and opposite flux through them: $f_A = +f$ and $f_B = -f$.
+
+</StoryChapter>
+
+<StoryChapter id="ch-modes" index={3} kicker="04 · Collective Modes" heading="Two Coupled Pendulums, Two Motions">
+
+Link two identical pendulums with a horizontal spring, and their motion separates into two natural patterns: swinging **together** (common, $\varphi_\Sigma$) or swinging **against each other** (differential, $\varphi_\Delta$).
+
+$$
+\varphi_\Sigma = \frac{\varphi_A + \varphi_B}{\sqrt{2}}, \qquad \varphi_\Delta = \frac{\varphi_A - \varphi_B}{\sqrt{2}}
+$$
+
+Because the two stacked loops pick up opposite flux, the uniform magnetic field drops completely out of the common coordinate and enters only the differential cosine:
+
+$$
+U_J(\varphi_\Sigma, \varphi_\Delta) = -2E_J \cos\!\left(\frac{\varphi_\Sigma}{\sqrt{2}}\right)\cos\!\left(\frac{\varphi_\Delta}{\sqrt{2}} - 2\pi f\right)
+$$
+
+</StoryChapter>
+
+<StoryChapter id="ch-quantum" index={4} kicker="05 · Quantum Nature" heading="Quantum Tunneling and Opposite Parity">
+
+On the 3D potential landscape, two deepest valleys—$|L\rangle$ and $|R\rangle$—sit side by side along the **common** axis $\varphi_\Sigma$, where both phases share the same sign.
+
+Quantum mechanics lets the system tunnel across the barrier between them, combining the two valleys into a symmetric ground state $|0_L\rangle$ (even) and an antisymmetric excited state $|1_L\rangle$ (odd) with a node right at the center. A small uniform-field push $\partial_f H$ is strictly even under swapping and inverting the common coordinate, so it cannot directly connect states of opposite parity:
+
+$$
+\begin{gathered}
+|0_L\rangle \simeq \frac{|L\rangle + |R\rangle}{\sqrt{2}}, \qquad |1_L\rangle \simeq \frac{|L\rangle - |R\rangle}{\sqrt{2}} \\[0.45em]
+\langle 0_L | \partial_f H | 1_L \rangle = 0
+\end{gathered}
+$$
+
+</StoryChapter>
+
+<StoryChapter id="ch-flat" index={5} kicker="06 · Flat Frequency" heading="Why the Frequency Stays Flat" variant="last">
+
+Watch the uniform magnetic field drift gently back and forth. Because it enters only the differential coordinate, the terrain rocks sideways along $\varphi_\Delta$ while the two deep valleys along $\varphi_\Sigma$ stay symmetric and level.
+
+The higher excitation $|2\rangle$ feels that sideways sway, yet opposite parity forbids any direct level repulsion between $|0_L\rangle$ and $|1_L\rangle$. Any remaining shift must travel indirectly through states far across the energy gap—leaving the spacing between the two quantum levels remarkably flat around half flux.
+
+</StoryChapter>

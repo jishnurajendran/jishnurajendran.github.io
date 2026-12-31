@@ -1,0 +1,233 @@
+---
+/**
+ * Right-side chapter rail replacing the default scrollbar aesthetic on the
+ * Bilayer Fluxonium 3D visual essay. Modeled on CryoGauge.astro.
+ */
+const STOPS = [
+  { id: "ch-intro", code: "01", label: "Pendulum" },
+  { id: "ch-single", code: "02", label: "Fluxonium" },
+  { id: "ch-bilayer", code: "03", label: "Bilayer" },
+  { id: "ch-modes", code: "04", label: "Modes" },
+  { id: "ch-quantum", code: "05", label: "Tunneling" },
+  { id: "ch-flat", code: "06", label: "Flatness" },
+] as const;
+---
+
+<aside class="journey-rail" id="journey-rail" aria-label="Essay chapter navigation">
+  <div class="journey-rail__readout">
+    <span class="journey-rail__kicker">CHAPTER</span>
+    <span class="journey-rail__stage is-cold" id="journey-stage-readout">01 · Pendulum</span>
+  </div>
+
+  <div class="journey-rail__track-wrap">
+    <div class="journey-rail__track" aria-hidden="true">
+      <div class="journey-rail__fill" id="journey-rail-fill"></div>
+    </div>
+    <ul class="journey-rail__stops">
+      {
+        STOPS.map((stop, i) => (
+          <li>
+            <button
+              type="button"
+              class="journey-rail__stop"
+              data-journey-target={stop.id}
+              data-journey-idx={i}
+              data-journey-label={`${stop.code} · ${stop.label}`}
+              aria-label={`Jump to chapter ${stop.code}: ${stop.label}`}
+            >
+              <span class="journey-rail__label">{stop.code} · {stop.label}</span>
+              <span class="journey-rail__dot" aria-hidden="true" />
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</aside>
+
+<style>
+  .journey-rail {
+    position: fixed;
+    right: clamp(0.75rem, 2vw, 1.75rem);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: var(--z-sticky);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-3);
+    pointer-events: none;
+  }
+
+  .journey-rail__readout {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding: 0.35rem 0.6rem;
+    background: rgba(var(--obsidian-rgb), 0.82);
+    border: var(--border-width) solid rgba(var(--aluminium-rgb), 0.24);
+    border-radius: var(--radius-sm);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .journey-rail__kicker {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.14em;
+    color: rgba(var(--aluminium-rgb), 0.72);
+  }
+
+  .journey-rail__stage {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    color: var(--gold);
+    white-space: nowrap;
+    transition: color var(--duration-base) var(--ease-out-expo);
+  }
+
+  .journey-rail__stage.is-cold {
+    color: var(--cryo);
+  }
+
+  .journey-rail__track-wrap {
+    position: relative;
+    padding-block: 0.25rem;
+    pointer-events: auto;
+  }
+
+  .journey-rail__track {
+    position: absolute;
+    top: 0.65rem;
+    bottom: 0.65rem;
+    right: 4px;
+    width: 2px;
+    background: rgba(var(--aluminium-rgb), 0.22);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .journey-rail__fill {
+    width: 100%;
+    height: 100%;
+    transform-origin: top center;
+    transform: scaleY(0);
+    background: linear-gradient(180deg, var(--gold) 0%, var(--aluminium) 45%, var(--cryo) 100%);
+  }
+
+  .journey-rail__stops {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .journey-rail__stop {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    background: none;
+    border: none;
+    padding: 0.1rem 0;
+    cursor: pointer;
+    color: rgba(var(--ivory-rgb), 0.48);
+    transition: color var(--duration-fast) var(--ease-out-expo);
+  }
+
+  .journey-rail__label {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+    padding: 0.08rem 0.34rem;
+    border-radius: 2px;
+    background: rgba(var(--obsidian-rgb), 0.72);
+    color: rgba(var(--ivory-rgb), 0.74);
+    opacity: 0.84;
+    white-space: nowrap;
+    transition: opacity var(--duration-fast), color var(--duration-fast), background-color var(--duration-fast);
+  }
+
+  .journey-rail__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--obsidian);
+    border: 1.5px solid rgba(var(--aluminium-rgb), 0.55);
+    transition:
+      background-color var(--duration-fast) var(--ease-out-expo),
+      border-color var(--duration-fast) var(--ease-out-expo),
+      box-shadow var(--duration-fast) var(--ease-out-expo),
+      transform var(--duration-fast) var(--ease-out-expo);
+  }
+
+  .journey-rail__stop:hover,
+  .journey-rail__stop:focus-visible {
+    color: var(--ivory);
+  }
+
+  .journey-rail__stop:hover .journey-rail__label,
+  .journey-rail__stop.is-active .journey-rail__label {
+    opacity: 1;
+    color: var(--ivory);
+  }
+
+  .journey-rail__stop.is-passed .journey-rail__dot {
+    border-color: var(--cryo);
+    background: rgba(var(--cryo-rgb), 0.32);
+  }
+
+  .journey-rail__stop.is-active .journey-rail__dot {
+    border-color: var(--cryo);
+    background: var(--cryo);
+    transform: scale(1.22);
+    box-shadow: 0 0 10px rgba(var(--cryo-rgb), 0.75);
+  }
+
+  .journey-rail__stops li:last-child .journey-rail__stop.is-active .journey-rail__dot {
+    border-color: var(--gold);
+    background: var(--gold);
+    box-shadow: 0 0 10px rgba(var(--gold-rgb), 0.75);
+  }
+
+  @media (max-width: 1280px) {
+    .journey-rail__label {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .journey-rail__stop:hover .journey-rail__label,
+    .journey-rail__stop:focus-visible .journey-rail__label {
+      opacity: 1;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .journey-rail__label,
+    .journey-rail__kicker,
+    .journey-rail__readout {
+      display: none;
+    }
+  }
+
+  @media print {
+    .journey-rail {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-journey-target]"));
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.journeyTarget;
+      const el = id ? document.getElementById(id) : null;
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+</script>

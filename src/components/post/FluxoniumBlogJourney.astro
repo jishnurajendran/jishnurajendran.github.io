@@ -1,0 +1,623 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import JourneyRail from "./JourneyRail.astro";
+
+interface Props {
+  entry: CollectionEntry<"posts">;
+}
+
+const { entry } = Astro.props;
+const { title, date, description, tags } = entry.data;
+const tagList = Array.isArray(tags) ? tags : tags ? [tags] : [];
+const formattedDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+}).format(date);
+---
+
+<Base title={title} description={description}>
+  <link rel="stylesheet" href="/fonts/katex/katex.css" />
+
+  <!-- Fixed full-viewport 3D Bilayer Fluxonium visual stage -->
+  <div class="flux-stage" id="fluxonium-stage" aria-hidden="true">
+    <div class="flux-stage__canvas" id="fluxonium-canvas-mount"></div>
+    <div class="flux-stage__scrim"></div>
+    <div class="flux-stage__annotations" id="flux-cad-annotations"></div>
+  </div>
+
+  <!-- Right-side chapter rail -->
+  <JourneyRail />
+
+  <!-- Subtle interactive orbit hint (visible only in Chapters 5 & 6) -->
+  <div class="flux-orbit-hint" id="flux-orbit-hint" aria-live="polite">
+    <span>Drag 3D potential to rotate</span>
+    <button type="button" class="flux-orbit-hint__reset" id="flux-orbit-reset" hidden>
+      Reset view
+    </button>
+  </div>
+
+  <!-- Scroll-driven visual essay narrative -->
+  <article class="flux-story" id="flux-story-root">
+    <div class="flux-meta-ribbon" aria-label="Article metadata">
+      <time datetime={date.toISOString()}>{formattedDate}</time>
+      {tagList.length > 0 && (
+        <span class="flux-meta-ribbon__tags">
+          {tagList.map((tag) => (
+            <a href={`/blog/tags/${tag.toLowerCase().replace(/\s+/g, "-")}/`}>#{tag}</a>
+          ))}
+        </span>
+      )}
+    </div>
+
+    <slot />
+
+    <footer class="flux-footer">
+      <div class="flux-footer__card">
+        {tagList.length > 0 && (
+          <div class="flux-footer__tags">
+            {tagList.map((tag) => (
+              <a class="flux-footer__tag" href={`/blog/tags/${tag.toLowerCase().replace(/\s+/g, "-")}/`}>
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )}
+        <a class="flux-footer__back" href="/blog/">&larr; Back to all posts</a>
+      </div>
+    </footer>
+  </article>
+</Base>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { initMotion } from "../../scripts/motion/motion";
+
+  gsap.registerPlugin(ScrollTrigger);
+  initMotion();
+
+  const stageReadout = document.getElementById("journey-stage-readout");
+  const railFill = document.getElementById("journey-rail-fill");
+  const stops = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-journey-idx]"));
+  const stopProgress = [0.0, 0.2, 0.39, 0.58, 0.76, 0.92];
+
+  function updateRail(p: number) {
+    if (railFill) {
+      railFill.style.transform = `scaleY(${Math.max(0, Math.min(1, p)).toFixed(4)})`;
+    }
+    let activeIdx = 0;
+    for (let i = 0; i < stopProgress.length; i++) {
+      if (p >= stopProgress[i] - 0.09) activeIdx = i;
+    }
+    stops.forEach((btn, i) => {
+      btn.classList.toggle("is-active", i === activeIdx);
+      btn.classList.toggle("is-passed", i < activeIdx);
+    });
+    const activeBtn = stops[activeIdx];
+    if (stageReadout && activeBtn?.dataset.journeyLabel) {
+      stageReadout.textContent = activeBtn.dataset.journeyLabel;
+      stageReadout.classList.toggle("is-cold", activeIdx < stops.length - 1);
+    }
+  }
+
+  async function initFluxoniumJourney() {
+    const mount = document.getElementById("fluxonium-canvas-mount");
+    const annotationsEl = document.getElementById("flux-cad-annotations");
+    if (!mount) return;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const { createBilayerFluxoniumScene } = await import(
+      "../../scripts/webgl/bilayerFluxoniumScene"
+    );
+
+    let scene: Awaited<ReturnType<typeof createBilayerFluxoniumScene>>;
+    try {
+      scene = createBilayerFluxoniumScene(mount);
+    } catch {
+      return;
+    }
+
+    const resize = () => {
+      scene.setSize(window.innerWidth, window.innerHeight);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    const orbitHintEl = document.getElementById("flux-orbit-hint");
+    const orbitResetBtn = document.getElementById("flux-orbit-reset");
+
+    const computeScrollProgress = () => {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      return Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    };
+
+    const syncOrbitHint = (p: number) => {
+      if (orbitHintEl && !prefersReduced) {
+        orbitHintEl.classList.toggle("is-visible", p >= 0.65);
+      }
+      if (p < 0.6 && orbitResetBtn) {
+        orbitResetBtn.hidden = true;
+      }
+    };
+
+    const onScroll = () => {
+      const p = computeScrollProgress();
+      scene.setProgress(p);
+      updateRail(p);
+      syncOrbitHint(p);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    // Interactive drag-to-orbit for the 3D potential bowl (Chapters 5 & 6)
+    const isInteractiveTarget = (target: EventTarget | null): boolean => {
+      if (!(target instanceof Element)) return false;
+      return Boolean(
+        target.closest(
+          ".flux-panel, .flux-footer, .journey-rail, .site-header, .site-footer, .back-to-top, .flux-orbit-hint, a, button, input"
+        )
+      );
+    };
+
+    let dragging = false;
+    let activePointerId: number | null = null;
+    let lastX = 0;
+    let lastY = 0;
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (prefersReduced) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (!scene.isOrbitActive()) return;
+      if (isInteractiveTarget(e.target)) return;
+      dragging = true;
+      activePointerId = e.pointerId;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      document.body.classList.add("is-orbit-dragging");
+      e.preventDefault();
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (prefersReduced) return;
+      if (dragging && e.pointerId === activePointerId) {
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        scene.addOrbit(dx * 0.008, dy * 0.007);
+        if (orbitResetBtn && (Math.abs(dx) > 0 || Math.abs(dy) > 0)) {
+          orbitResetBtn.hidden = false;
+        }
+        return;
+      }
+      if (e.pointerType === "mouse") {
+        const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+        const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+        scene.setPointer(nx, ny);
+        document.body.classList.toggle(
+          "is-orbit-hover",
+          scene.isOrbitActive() && !isInteractiveTarget(e.target)
+        );
+      }
+    };
+
+    const endDrag = (e: PointerEvent) => {
+      if (!dragging) return;
+      if (activePointerId !== null && e.pointerId !== activePointerId) return;
+      dragging = false;
+      activePointerId = null;
+      document.body.classList.remove("is-orbit-dragging");
+    };
+
+    const doResetOrbit = () => {
+      scene.resetOrbit();
+      if (orbitResetBtn) orbitResetBtn.hidden = true;
+    };
+
+    const onDblClick = (e: MouseEvent) => {
+      if (prefersReduced) return;
+      if (!scene.isOrbitActive()) return;
+      if (isInteractiveTarget(e.target)) return;
+      doResetOrbit();
+    };
+
+    if (!prefersReduced) {
+      window.addEventListener("pointerdown", onPointerDown);
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      window.addEventListener("pointerup", endDrag);
+      window.addEventListener("pointercancel", endDrag);
+      window.addEventListener("dblclick", onDblClick);
+      orbitResetBtn?.addEventListener("click", doResetOrbit);
+    }
+
+    const anchorEls = new Map<string, HTMLElement>();
+
+    function syncAnnotations(anchors: ReturnType<typeof scene.render>) {
+      if (!annotationsEl) return;
+      const showLabels = window.innerWidth >= 900;
+      if (!showLabels) {
+        annotationsEl.style.display = "none";
+        return;
+      }
+      annotationsEl.style.display = "";
+
+      for (const a of anchors) {
+        let el = anchorEls.get(a.id);
+        if (!el) {
+          el = document.createElement("div");
+          el.className = "cad-tag";
+          el.innerHTML = `<span class="cad-tag__dot"></span><span class="cad-tag__line"></span><div class="cad-tag__meta"><strong>${a.label}</strong><span>${a.detail}</span></div>`;
+          annotationsEl.appendChild(el);
+          anchorEls.set(a.id, el);
+        }
+        const clampedX = Math.max(0.44, Math.min(0.87, a.x));
+        const clampedY = Math.max(0.11, Math.min(0.89, a.y));
+        el.style.left = `${(clampedX * 100).toFixed(2)}%`;
+        el.style.top = `${(clampedY * 100).toFixed(2)}%`;
+        el.classList.toggle("cad-tag--flip", clampedX > 0.62);
+        el.style.opacity = a.visible ? a.opacity.toFixed(3) : "0";
+      }
+    }
+
+    if (prefersReduced) {
+      scene.setProgress(0.45);
+      const anchors = scene.render(0);
+      syncAnnotations(anchors);
+      return;
+    }
+
+    const startTime = performance.now();
+    let hidden = document.hidden;
+
+    const onVisibility = () => {
+      hidden = document.hidden;
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    const tick = () => {
+      if (hidden) return;
+      const elapsed = (performance.now() - startTime) * 0.001;
+      const anchors = scene.render(elapsed);
+      syncAnnotations(anchors);
+    };
+    gsap.ticker.add(tick);
+
+    window.addEventListener("beforeunload", () => {
+      gsap.ticker.remove(tick);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", endDrag);
+      window.removeEventListener("pointercancel", endDrag);
+      window.removeEventListener("dblclick", onDblClick);
+      orbitResetBtn?.removeEventListener("click", doResetOrbit);
+      document.body.classList.remove("is-orbit-hover", "is-orbit-dragging");
+      scene.dispose();
+    });
+  }
+
+  initFluxoniumJourney();
+</script>
+
+<style>
+  .flux-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background:
+      radial-gradient(60% 55% at 72% 48%, rgba(var(--cryo-rgb), 0.08) 0%, transparent 65%),
+      radial-gradient(50% 45% at 62% 28%, rgba(var(--gold-rgb), 0.07) 0%, transparent 60%),
+      var(--obsidian);
+  }
+
+  .flux-stage__canvas {
+    position: absolute;
+    inset: 0;
+  }
+
+  .flux-stage__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(var(--obsidian-rgb), 0.88) 0%,
+      rgba(var(--obsidian-rgb), 0.6) 38%,
+      rgba(var(--obsidian-rgb), 0.14) 68%,
+      rgba(var(--obsidian-rgb), 0.24) 100%
+    );
+  }
+
+  .flux-stage__annotations {
+    position: absolute;
+    inset: 0;
+  }
+
+  :global(.cad-tag) {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transform: translate(-4px, -50%);
+    pointer-events: none;
+    transition: opacity 180ms linear;
+  }
+
+  :global(.cad-tag--flip) {
+    flex-direction: row-reverse;
+    transform: translate(calc(-100% + 4px), -50%);
+  }
+
+  :global(.cad-tag__dot) {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--cryo);
+    box-shadow: 0 0 10px rgba(var(--cryo-rgb), 0.9);
+    flex-shrink: 0;
+  }
+
+  :global(.cad-tag__line) {
+    width: 24px;
+    height: 1px;
+    background: rgba(var(--gold-rgb), 0.72);
+    flex-shrink: 0;
+  }
+
+  :global(.cad-tag__meta) {
+    display: flex;
+    flex-direction: column;
+    padding: 0.24rem 0.52rem;
+    background: rgba(var(--obsidian-rgb), 0.9);
+    border: var(--border-width) solid rgba(var(--aluminium-rgb), 0.38);
+    border-radius: var(--radius-sm);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  :global(.cad-tag__meta strong) {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--ivory);
+    white-space: nowrap;
+  }
+
+  :global(.cad-tag__meta span) {
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.04em;
+    color: var(--cryo);
+    white-space: nowrap;
+  }
+
+  .flux-story {
+    position: relative;
+    z-index: var(--z-content);
+    padding-inline: var(--space-gutter);
+    padding-right: clamp(1.25rem, 6vw, 6.2rem);
+  }
+
+  .flux-meta-ribbon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    padding-top: var(--space-5);
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    letter-spacing: var(--ls-wide);
+    color: rgba(var(--aluminium-rgb), 0.85);
+  }
+
+  .flux-meta-ribbon__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .flux-meta-ribbon__tags a {
+    color: var(--cryo);
+    text-decoration: none;
+  }
+
+  .flux-meta-ribbon__tags a:hover,
+  .flux-meta-ribbon__tags a:focus-visible {
+    color: var(--gold);
+  }
+
+  /* Hero typography slotted by MDX */
+  .flux-story :global(.flux-hero-title) {
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 4.2vw, 4rem);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--ls-tight);
+    color: var(--ivory);
+    margin: 0 0 var(--space-4);
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+  }
+
+  .flux-story :global(.flux-hero-lead) {
+    font-size: var(--fs-body-xl);
+    line-height: var(--lh-relaxed);
+    color: rgba(var(--ivory-rgb), 0.88);
+    max-width: 36ch;
+    margin: 0;
+  }
+
+  .flux-story :global(.flux-scroll-cue) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-top: var(--space-6);
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(var(--aluminium-rgb), 0.85);
+  }
+
+  .flux-story :global(.flux-scroll-cue__line) {
+    width: 2.2rem;
+    height: 1px;
+    background: linear-gradient(90deg, var(--gold), var(--cryo));
+  }
+
+  .flux-footer {
+    padding-block: var(--space-5) var(--space-8);
+    max-width: 34rem;
+  }
+
+  .flux-footer__card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    background: rgba(var(--obsidian-rgb), 0.72);
+    border: var(--border-width) solid rgba(var(--aluminium-rgb), 0.22);
+    border-radius: var(--radius-md);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .flux-footer__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .flux-footer__tag {
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    color: var(--cryo);
+    text-decoration: none;
+  }
+
+  .flux-footer__tag:hover {
+    color: var(--gold);
+  }
+
+  .flux-footer__back {
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    color: var(--ivory);
+  }
+
+  :global(html body footer.site-footer) {
+    position: relative;
+    z-index: var(--z-content);
+    padding-right: clamp(6rem, 9vw, 7.5rem) !important;
+    padding-bottom: clamp(4.5rem, 8vh, 6rem) !important;
+    background: rgba(var(--obsidian-rgb), 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .flux-orbit-hint {
+    position: fixed;
+    right: clamp(4.75rem, 7vw, 6.25rem);
+    bottom: clamp(1rem, 2.6vh, 1.75rem);
+    z-index: var(--z-sticky);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0.36rem 0.72rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(var(--ivory-rgb), 0.8);
+    background: rgba(var(--obsidian-rgb), 0.84);
+    border: var(--border-width) solid rgba(var(--aluminium-rgb), 0.28);
+    border-radius: var(--radius-sm);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+    transition:
+      opacity var(--duration-base) var(--ease-out-expo),
+      transform var(--duration-base) var(--ease-out-expo);
+  }
+
+  .flux-orbit-hint.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .flux-orbit-hint__reset {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cryo);
+    background: rgba(var(--cryo-rgb), 0.12);
+    border: var(--border-width) solid rgba(var(--cryo-rgb), 0.45);
+    border-radius: var(--radius-sm);
+    padding: 0.16rem 0.48rem;
+    cursor: pointer;
+    transition:
+      color var(--duration-fast) var(--ease-out-expo),
+      border-color var(--duration-fast) var(--ease-out-expo),
+      background-color var(--duration-fast) var(--ease-out-expo);
+  }
+
+  .flux-orbit-hint__reset:hover,
+  .flux-orbit-hint__reset:focus-visible {
+    color: var(--gold);
+    border-color: rgba(var(--gold-rgb), 0.6);
+    background: rgba(var(--gold-rgb), 0.12);
+  }
+
+  :global(body.is-orbit-hover) {
+    cursor: grab;
+  }
+
+  :global(body.is-orbit-dragging) {
+    cursor: grabbing !important;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flux-orbit-hint {
+      display: none;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .flux-stage__scrim {
+      background: linear-gradient(
+        180deg,
+        rgba(var(--obsidian-rgb), 0.45) 0%,
+        rgba(var(--obsidian-rgb), 0.74) 48%,
+        rgba(var(--obsidian-rgb), 0.88) 100%
+      );
+    }
+
+    .flux-story {
+      padding-right: 2.3rem;
+    }
+
+    .flux-footer {
+      max-width: 100%;
+    }
+
+    .flux-orbit-hint {
+      right: auto;
+      left: var(--space-gutter);
+      bottom: var(--space-4);
+    }
+  }
+</style>

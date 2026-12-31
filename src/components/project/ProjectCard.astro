@@ -1,0 +1,85 @@
+---
+/**
+ * ProjectCard.astro — owned by Task 5. Used by the projects index grid.
+ * Hover state may use data-magnetic (Task 3's motion core); the card
+ * itself is a plain link and fully usable with motion disabled.
+ */
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  entry: CollectionEntry<"projects">;
+}
+
+const { entry } = Astro.props;
+const { title, description, redirect, category } = entry.data;
+const href = redirect ?? `/projects/${entry.id}`;
+const isExternal = Boolean(redirect);
+---
+
+<article class="project-card">
+  <a
+    href={href}
+    class="project-card__link"
+    data-magnetic
+    data-magnetic-strength="0.25"
+    rel={isExternal ? "noopener" : undefined}
+    target={isExternal ? "_blank" : undefined}
+  >
+    <h2 class="project-card__title">{title}</h2>
+    {description && <p class="project-card__description">{description}</p>}
+    {category && <p class="project-card__category">{category}</p>}
+  </a>
+</article>
+
+<style>
+  .project-card {
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-6);
+    transition:
+      border-color var(--duration-fast) var(--ease-out-expo),
+      box-shadow var(--duration-base) var(--ease-out-expo),
+      transform var(--duration-fast) var(--ease-out-expo);
+  }
+
+  .project-card:hover,
+  .project-card:focus-within {
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-2);
+    transform: translateY(-2px);
+  }
+
+  /* Reduced-motion global kill (base.css) already collapses our
+   * transitions; no extra rules needed. */
+
+  .project-card__link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  /* Raised focus-visible region eats the radius on the card shell. */
+  .project-card__link:focus-visible {
+    border-radius: var(--radius-md);
+  }
+
+  .project-card__title {
+    font-size: var(--fs-display-sm);
+    margin-bottom: var(--space-2);
+  }
+
+  .project-card__description {
+    color: var(--color-muted);
+    font-size: var(--fs-body-sm);
+    line-height: var(--lh-relaxed);
+  }
+
+  .project-card__category {
+    margin-top: var(--space-3);
+    font-size: var(--fs-caption);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-wide);
+    color: var(--color-muted);
+  }
+</style>

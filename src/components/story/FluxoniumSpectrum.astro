@@ -1,0 +1,298 @@
+---
+/**
+ * Interactive fluxonium spectrum panel backed by REAL precomputed data
+ * from scripts/solve_fluxonium.py (SciPy symmetric tridiagonal eigensolver).
+ */
+import spectrum from "../../data/fluxonium_spectrum.json";
+const initial = spectrum.sweeps[2]; // Sweet spot phi_ext = pi
+const jsonData = JSON.stringify(spectrum);
+---
+
+<div class="flux-card" data-fluxonium-card>
+  <div class="flux-card__head">
+    <div>
+      <p class="flux-card__eyebrow">SIMULATED SPECTRUM · SCI-PY EIGH</p>
+      <p class="flux-card__eq">
+        <span class="math-italic">H</span> = 4<span class="math-italic">E<sub>C</sub></span>
+        <span class="math-op">n&#770;</span><sup>2</sup> +
+        <span class="math-frac"><span><span class="math-italic">E<sub>L</sub></span></span><span>2</span></span>
+        (<span class="math-italic">&#966;&#770;</span> &minus; <span class="math-italic">&#966;</span><sub>ext</sub>)<sup>2</sup>
+        &minus; <span class="math-italic">E<sub>J</sub></span> cos <span class="math-italic">&#966;&#770;</span>
+      </p>
+    </div>
+
+    <div class="flux-card__toggles" role="group" aria-label="External magnetic flux bias">
+      <button type="button" data-flux-idx="0">&Phi;<sub>ext</sub> = 0</button>
+      <button type="button" data-flux-idx="1">&Phi;<sub>0</sub>/4</button>
+      <button type="button" data-flux-idx="2" aria-pressed="true">&Phi;<sub>0</sub>/2</button>
+    </div>
+  </div>
+
+  <div class="flux-card__plot-wrap">
+    <svg
+      viewBox="0 0 420 205"
+      class="flux-card__svg"
+      id="flux-svg"
+      role="img"
+      aria-label="Fluxonium potential energy landscape and lowest three eigenstates"
+    >
+      <defs>
+        <linearGradient id="flux-pot-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="rgba(199,163,106,0.22)" />
+          <stop offset="100%" stop-color="rgba(199,163,106,0.0)" />
+        </linearGradient>
+      </defs>
+      <!-- Axis ticks -->
+      <line x1="36" y1="176" x2="404" y2="176" stroke="rgba(168,178,188,0.25)" stroke-width="1" />
+      <line x1="36" y1="16" x2="36" y2="176" stroke="rgba(168,178,188,0.25)" stroke-width="1" />
+      <line x1="220" y1="16" x2="220" y2="176" stroke="rgba(168,178,188,0.12)" stroke-dasharray="3 4" stroke-width="1" />
+      <text x="220" y="194" text-anchor="middle" fill="rgba(168,178,188,0.68)" font-family="var(--font-mono)" font-size="9">
+        Phase φ / π  (EJ = 4.0 · EC = 1.0 · EL = 1.0 GHz)
+      </text>
+      <g id="flux-dynamic-layer"></g>
+    </svg>
+  </div>
+
+  <dl class="flux-card__stats">
+    <div>
+      <dt>f₀₁</dt>
+      <dd id="flux-f01">{initial.transitions_GHz.f01.toFixed(3)} GHz</dd>
+    </div>
+    <div>
+      <dt>f₁₂</dt>
+      <dd id="flux-f12">{initial.transitions_GHz.f12.toFixed(3)} GHz</dd>
+    </div>
+    <div>
+      <dt>&alpha; (f₁₂&minus;f₀₁)</dt>
+      <dd id="flux-alpha">+{initial.transitions_GHz.anharmonicity.toFixed(3)} GHz</dd>
+    </div>
+    <div>
+      <dt>|&lang;0|&phi;&#770;|1&rang;|</dt>
+      <dd id="flux-phi01">{initial.matrix_elements.phi_01.toFixed(2)}</dd>
+    </div>
+  </dl>
+</div>
+
+<script id="fluxonium-spectrum-data" type="application/json" set:html={jsonData}></script>
+
+<script>
+  const rawEl = document.getElementById("fluxonium-spectrum-data");
+  const layer = document.getElementById("flux-dynamic-layer");
+  const f01El = document.getElementById("flux-f01");
+  const f12El = document.getElementById("flux-f12");
+  const alphaEl = document.getElementById("flux-alpha");
+  const phi01El = document.getElementById("flux-phi01");
+  const btns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-flux-idx]"));
+
+  if (rawEl && layer) {
+    const data = JSON.parse(rawEl.textContent || "{}") as {
+      sweeps: Array<{
+        params: { phi_ext_over_2pi: number };
+        energies_GHz: number[];
+        transitions_GHz: { f01: number; f12: number; anharmonicity: number };
+        matrix_elements: { phi_01: number };
+        phi_rad: number[];
+        potential_GHz: number[];
+        wavefunctions: number[][];
+      }>;
+    };
+
+    const X0 = 36;
+    const X1 = 404;
+    const Y0 = 172;
+    const Y1 = 18;
+    const E_MIN = -3.8;
+    const E_MAX = 13.5;
+
+    const mapX = (phi: number, minP: number, maxP: number) =>
+      X0 + ((phi - minP) / (maxP - minP)) * (X1 - X0);
+    const mapY = (e: number) =>
+      Y0 - (Math.max(E_MIN, Math.min(E_MAX, e)) - E_MIN) / (E_MAX - E_MIN) * (Y0 - Y1);
+
+    function renderSweep(idx: number) {
+      const s = data.sweeps[idx];
+      if (!s) return;
+
+      const minP = s.phi_rad[0];
+      const maxP = s.phi_rad[s.phi_rad.length - 1];
+
+      const potPoints = s.phi_rad.map((p, i) => `${mapX(p, minP, maxP).toFixed(1)},${mapY(s.potential_GHz[i]).toFixed(1)}`);
+      const potPath = `M ${potPoints.join(" L ")}`;
+
+      const stateColors = ["#79c8e5", "#f0ede5", "#c7a36a"];
+      const stateLabels = ["|0⟩", "|1⟩", "|2⟩"];
+
+      let markup = `<path d="${potPath}" fill="none" stroke="#c7a36a" stroke-width="1.8" opacity="0.92" />`;
+
+      for (let k = 0; k < 3; k++) {
+        const energy = s.energies_GHz[k];
+        const yBase = mapY(energy);
+        const col = stateColors[k];
+        const psiPts = s.phi_rad.map((p, i) => {
+          const y = yBase - s.wavefunctions[k][i] * 17.5;
+          return `${mapX(p, minP, maxP).toFixed(1)},${y.toFixed(1)}`;
+        });
+        // Prevent label collision when |0> and |1> are nearly degenerate at sweet spot
+        const labelY = k === 0 ? yBase + 12 : yBase - 5;
+        markup += `<line x1="${X0}" y1="${yBase.toFixed(1)}" x2="${X1}" y2="${yBase.toFixed(1)}" stroke="${col}" stroke-opacity="0.22" stroke-dasharray="2 3" stroke-width="1" />`;
+        markup += `<path d="M ${psiPts.join(" L ")}" fill="none" stroke="${col}" stroke-width="1.7" />`;
+        markup += `<text x="${X0 + 6}" y="${labelY.toFixed(1)}" fill="${col}" font-family="var(--font-mono)" font-size="9">${stateLabels[k]} (${energy.toFixed(2)})</text>`;
+      }
+
+      // Highlight external flux center line
+      const phiExt = 2 * Math.PI * s.params.phi_ext_over_2pi;
+      const xFlux = mapX(phiExt > Math.PI ? phiExt - 2 * Math.PI : phiExt, minP, maxP);
+      if (s.params.phi_ext_over_2pi === 0.5) {
+        const xR = mapX(Math.PI, minP, maxP);
+        markup += `<circle cx="${xR.toFixed(1)}" cy="${mapY(s.energies_GHz[0]).toFixed(1)}" r="2.8" fill="#79c8e5" opacity="0.7" />`;
+      } else {
+        markup += `<line x1="${xFlux.toFixed(1)}" y1="${Y1}" x2="${xFlux.toFixed(1)}" y2="${Y0}" stroke="#79c8e5" stroke-opacity="0.25" stroke-width="1" />`;
+      }
+
+      layer.innerHTML = markup;
+      if (f01El) f01El.textContent = `${s.transitions_GHz.f01.toFixed(3)} GHz`;
+      if (f12El) f12El.textContent = `${s.transitions_GHz.f12.toFixed(3)} GHz`;
+      if (alphaEl) {
+        const a = s.transitions_GHz.anharmonicity;
+        alphaEl.textContent = `${a >= 0 ? "+" : ""}${a.toFixed(3)} GHz`;
+      }
+      if (phi01El) phi01El.textContent = s.matrix_elements.phi_01.toFixed(2);
+
+      btns.forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.fluxIdx) === idx)));
+    }
+
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => renderSweep(Number(btn.dataset.fluxIdx)));
+    });
+
+    renderSweep(2);
+  }
+</script>
+
+<style>
+  .flux-card {
+    margin-top: var(--space-5);
+    padding: var(--space-4);
+    background: rgba(var(--obsidian-rgb), 0.72);
+    border: var(--border-width) solid rgba(var(--aluminium-rgb), 0.24);
+    border-radius: var(--radius-md);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .flux-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+
+  .flux-card__eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    color: var(--cryo);
+    margin-bottom: 0.25rem;
+  }
+
+  .flux-card__eq {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.98rem;
+    color: var(--ivory);
+    margin: 0;
+  }
+
+  .math-italic {
+    font-style: italic;
+  }
+
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    font-size: 0.72em;
+    line-height: 1;
+    margin-inline: 0.28em;
+  }
+
+  .math-frac > span:first-child {
+    border-bottom: 1px solid rgba(var(--ivory-rgb), 0.7);
+    padding: 0 0.16em 0.08em;
+  }
+
+  .math-frac > span:last-child {
+    padding-top: 0.08em;
+  }
+
+  .flux-card__toggles {
+    display: inline-flex;
+    gap: 0.25rem;
+  }
+
+  .flux-card__toggles button {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    padding: 0.28rem 0.52rem;
+    border-radius: var(--radius-sm);
+    border: var(--border-width) solid rgba(var(--aluminium-rgb), 0.28);
+    background: transparent;
+    color: rgba(var(--ivory-rgb), 0.74);
+    cursor: pointer;
+    transition: border-color var(--duration-fast), color var(--duration-fast), background-color var(--duration-fast);
+  }
+
+  .flux-card__toggles button:hover {
+    color: var(--ivory);
+    border-color: rgba(var(--gold-rgb), 0.5);
+  }
+
+  .flux-card__toggles button[aria-pressed="true"] {
+    background: rgba(var(--cryo-rgb), 0.16);
+    border-color: var(--cryo);
+    color: var(--cryo);
+  }
+
+  .flux-card__plot-wrap {
+    border-top: var(--border-width) solid rgba(var(--aluminium-rgb), 0.14);
+    border-bottom: var(--border-width) solid rgba(var(--aluminium-rgb), 0.14);
+    padding-block: var(--space-2);
+  }
+
+  .flux-card__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .flux-card__stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: var(--space-3) 0 0;
+  }
+
+  .flux-card__stats dt {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    color: rgba(var(--aluminium-rgb), 0.75);
+  }
+
+  .flux-card__stats dd {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    color: var(--ivory);
+    margin: 0.12rem 0 0;
+  }
+
+  @media (max-width: 520px) {
+    .flux-card__stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

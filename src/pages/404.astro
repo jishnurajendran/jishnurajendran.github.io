@@ -1,0 +1,56 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Page not found" description="This page does not exist.">
+  <section class="not-found">
+    <p class="not-found__eyebrow">404</p>
+    <h1>This page has decohered.</h1>
+    <p class="not-found__body">
+      There's nothing at this address. It may have been moved, renamed, or
+      never existed in this branch of the wavefunction.
+    </p>
+    <p class="not-found__links">
+      <a href="/">Back to index</a>
+      <a href="/blog/">Read the blog</a>
+    </p>
+  </section>
+</Base>
+
+<style>
+  .not-found {
+    max-width: var(--max-width-content);
+    margin-inline: auto;
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-inline: var(--space-gutter);
+    padding-block: var(--space-10);
+  }
+
+  .not-found__eyebrow {
+    font-family: var(--font-mono);
+    color: var(--color-muted);
+    letter-spacing: var(--ls-widest);
+    text-transform: uppercase;
+    margin-bottom: var(--space-4);
+  }
+
+  .not-found h1 {
+    font-size: var(--fs-display-xl);
+    margin-bottom: var(--space-5);
+  }
+
+  .not-found__body {
+    color: var(--color-muted);
+    font-size: var(--fs-body-lg);
+    max-width: 48ch;
+    margin-bottom: var(--space-7);
+  }
+
+  .not-found__links {
+    display: flex;
+    gap: var(--space-6);
+  }
+</style>

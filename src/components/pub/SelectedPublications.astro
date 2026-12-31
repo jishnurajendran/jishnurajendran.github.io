@@ -1,0 +1,84 @@
+---
+/**
+ * SelectedPublications.astro — owned by Task 5. Frozen prop signature
+ * (Task 2 stub, do not change): { limit?: number; heading?: string }
+ *
+ * Consumed by Task 6's home page. Renders the `selected: true` entries
+ * from the publications collection (currently 3), most recent first.
+ * Global Constraint 2: section-entry reveal only (data-reveal-stagger on
+ * the list), no per-record motion — records stay fully selectable.
+ */
+import { getCollection } from "astro:content";
+import PublicationRecord from "./PublicationRecord.astro";
+import Icon from "../Icon.astro";
+
+interface Props {
+  limit?: number;
+  heading?: string;
+}
+
+const { limit = 3, heading = "Selected publications" } = Astro.props;
+
+const all = await getCollection("publications");
+const selected = all
+  .filter((entry) => entry.data.selected)
+  .sort((a, b) => b.data.year - a.data.year)
+  .slice(0, limit);
+---
+
+<section class="selected-pubs" aria-labelledby="selected-pubs-heading">
+  <h2 id="selected-pubs-heading" class="selected-pubs__heading">
+    <Icon name="file-text" />
+    {heading}
+  </h2>
+
+  {
+    selected.length > 0 ? (
+      <ol class="selected-pubs__list" data-reveal-stagger="0.08">
+        {selected.map((entry) => (
+          <li data-reveal="rise">
+            <PublicationRecord entry={entry} compact />
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <p class="selected-pubs__empty">No selected publications yet.</p>
+    )
+  }
+
+  <p class="selected-pubs__more">
+    <a href="/publications">All publications →</a>
+  </p>
+</section>
+
+<script>
+  import { initBibtexCopy } from "./clipboard";
+  initBibtexCopy();
+</script>
+
+<style>
+  .selected-pubs {
+    padding: var(--space-section) var(--space-gutter);
+  }
+
+  .selected-pubs__heading {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .selected-pubs__list {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-6) 0 0;
+    max-width: var(--max-width-wide);
+  }
+
+  .selected-pubs__more {
+    margin-top: var(--space-6);
+  }
+
+  .selected-pubs__empty {
+    color: var(--color-muted);
+  }
+</style>

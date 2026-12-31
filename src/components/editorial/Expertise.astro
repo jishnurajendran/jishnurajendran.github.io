@@ -1,0 +1,73 @@
+---
+import { about } from "./aboutContent";
+---
+
+<div class="expertise">
+  <h2 class="expertise__eyebrow">Expertise</h2>
+  <ul class="expertise__grid">
+    {
+      about.expertise.map((item, idx) => (
+        <li class="expertise__item" class:list={[{ "expertise__item--highlight": idx < 2 }]}>
+          <span class="expertise__idx">{String(idx + 1).padStart(2, "0")}</span>
+          <span>{item}</span>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .expertise__eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-widest);
+    color: var(--gold);
+    margin-bottom: var(--space-4);
+  }
+
+  .expertise__grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .expertise__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-text);
+    font-size: var(--fs-body-sm);
+    line-height: var(--lh-normal);
+    padding: 0.42rem 0.78rem;
+    background: rgba(var(--obsidian-rgb), 0.65);
+    border: var(--border-width) solid rgba(var(--aluminium-rgb), 0.24);
+    border-radius: var(--radius-sm);
+    color: var(--ivory);
+    transition:
+      border-color var(--duration-fast) var(--ease-out-expo),
+      background-color var(--duration-fast) var(--ease-out-expo),
+      transform var(--duration-fast) var(--ease-out-expo);
+  }
+
+  .expertise__item--highlight {
+    border-color: rgba(var(--cryo-rgb), 0.48);
+    background: rgba(var(--cryo-rgb), 0.08);
+  }
+
+  .expertise__item:hover {
+    transform: translateY(-1px);
+    border-color: var(--gold);
+    background: rgba(var(--gold-rgb), 0.1);
+  }
+
+  .expertise__idx {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: rgba(var(--gold-rgb), 0.8);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

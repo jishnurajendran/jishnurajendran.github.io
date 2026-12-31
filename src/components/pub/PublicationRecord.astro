@@ -1,0 +1,219 @@
+---
+/**
+ * PublicationRecord.astro — owned by Task 5. Frozen prop signature (Task 2
+ * stub, do not change): { entry: CollectionEntry<'publications'>; compact?: boolean }
+ *
+ * Global Constraint 2: this is a data record, not a motion surface. No
+ * data-reveal, no split-text, no scroll-scrub anywhere in this file — the
+ * page (publications.astro) applies section-entry reveal at the list/group
+ * level only, never per-word or per-character inside a citation.
+ *
+ * Renders as a plain, fully static <article> — selectable, copyable,
+ * linkable — with progressive enhancement only for the "Copy BibTeX"
+ * button, which itself degrades to nothing (the DOI/arXiv links remain
+ * the copyable, linkable path) when JS is unavailable.
+ */
+import type { CollectionEntry } from "astro:content";
+import { toBibtex } from "./bibtex";
+
+interface Props {
+  entry: CollectionEntry<"publications">;
+  compact?: boolean;
+}
+
+const { entry, compact = false } = Astro.props;
+const pub = entry.data;
+const isThesis = pub.abbr === "UNICT" || /universit/i.test(pub.venue);
+
+const doiHref = pub.doi
+  ? pub.doi.startsWith("http")
+    ? pub.doi
+    : `https://doi.org/${pub.doi}`
+  : undefined;
+const doiLabel = isThesis ? "Thesis record" : "DOI";
+
+const arxivHref = pub.arxiv ? `https://arxiv.org/abs/${pub.arxiv}` : undefined;
+
+const bibtex = toBibtex(pub, pub.citeKey ?? entry.id);
+const bibtexId = `bibtex-${entry.id.replace(/[^a-z0-9]/gi, "-")}`;
+
+// Task 8 fix (deferred-minor T5): was named renderAuthor but returns a
+// boolean predicate, not a render — renamed for clarity, no behavior change.
+function isOwnerAuthor(name: string) {
+  return name.trim() === "Rajendran, Jishnu";
+}
+---
+
+<article class="pub-record" data-compact={compact} data-year={pub.year} data-type={isThesis ? "thesis" : "article"}>
+  <h3 class="pub-record__title">{pub.title}</h3>
+
+  <p class="pub-record__authors">
+    {
+      pub.authors.map((author, i) => (
+        <>
+          <span class:list={["pub-record__author", { "pub-record__author--owner": isOwnerAuthor(author) }]}>
+            {author}
+          </span>
+          {i < pub.authors.length - 1 ? ", " : ""}
+        </>
+      ))
+    }
+  </p>
+
+  <p class="pub-record__meta">
+    {isThesis && <span class="pub-record__badge">PhD Thesis</span>}
+    <span class="pub-record__venue">{pub.venue}</span>
+    {pub.volume && <span>, vol. {pub.volume}</span>}
+    {pub.number && <span>({pub.number})</span>}
+    {pub.pages && <span>, {pub.pages}</span>}
+    {" · "}
+    <time datetime={String(pub.year)}>{pub.year}</time>
+    {pub.abbr && <span class="pub-record__abbr">{pub.abbr}</span>}
+  </p>
+
+  <p class="pub-record__links">
+    {doiHref && (
+      <a href={doiHref} rel="noopener" target="_blank">
+        {doiLabel}
+      </a>
+    )}
+    {arxivHref && (
+      <a href={arxivHref} rel="noopener" target="_blank">
+        arXiv:{pub.arxiv}
+      </a>
+    )}
+    <button
+      type="button"
+      class="pub-record__copy-bib"
+      data-copy-bibtex
+      data-bibtex-target={bibtexId}
+      aria-label={`Copy BibTeX citation for ${pub.title}`}
+    >
+      Copy BibTeX
+    </button>
+    <span class="pub-record__copy-status" role="status" aria-live="polite"></span>
+  </p>
+
+  {
+    !compact && pub.abstract && (
+      <details class="pub-record__abstract">
+        <summary>Abstract</summary>
+        <p>{pub.abstract}</p>
+      </details>
+    )
+  }
+
+  <pre id={bibtexId} class="pub-record__bibtex" hidden>{bibtex}</pre>
+</article>
+
+<style>
+  .pub-record {
+    padding: var(--space-6) 0;
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .pub-record[data-compact="true"] {
+    padding: var(--space-4) 0;
+  }
+
+  .pub-record__title {
+    font-size: var(--fs-display-sm);
+    margin-bottom: var(--space-2);
+  }
+
+  .pub-record__authors {
+    font-size: var(--fs-body-md);
+    color: var(--color-fg);
+    margin-bottom: var(--space-2);
+    line-height: var(--lh-relaxed);
+  }
+
+  .pub-record__author--owner {
+    font-weight: var(--fw-semibold);
+    text-decoration: underline;
+    text-decoration-color: var(--accent-40);
+    text-decoration-thickness: max(1px, 0.08em);
+    text-underline-offset: 0.15em;
+  }
+
+  .pub-record__meta {
+    font-size: var(--fs-body-sm);
+    color: var(--color-muted);
+    margin-bottom: var(--space-3);
+  }
+
+  .pub-record__badge {
+    display: inline-block;
+    margin-right: var(--space-2);
+    padding: 0.1em 0.5em;
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-caption);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-wide);
+  }
+
+  .pub-record__abbr {
+    margin-left: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    color: var(--color-muted);
+  }
+
+  .pub-record__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    font-size: var(--fs-body-sm);
+    margin-bottom: var(--space-2);
+  }
+
+  .pub-record__copy-bib {
+    font: inherit;
+    font-size: var(--fs-body-sm);
+    color: var(--color-link);
+    background: none;
+    border: none;
+    padding: 0;
+    text-decoration: underline;
+    text-decoration-color: var(--color-link-underline, currentColor);
+    text-decoration-thickness: max(1.5px, 0.08em);
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+  }
+
+  .pub-record__copy-bib:hover,
+  .pub-record__copy-bib:focus-visible {
+    color: var(--color-link-hover);
+  }
+
+  .pub-record__copy-status {
+    font-size: var(--fs-caption);
+    color: var(--color-muted);
+  }
+
+  .pub-record__abstract {
+    font-size: var(--fs-body-sm);
+    color: var(--color-fg);
+  }
+
+  .pub-record__abstract summary {
+    cursor: pointer;
+    color: var(--color-link);
+    font-weight: var(--fw-medium);
+  }
+
+  .pub-record__abstract p {
+    margin-top: var(--space-2);
+    line-height: var(--lh-relaxed);
+    max-width: var(--max-width-content);
+  }
+
+  .pub-record__bibtex {
+    /* JS-only clipboard source; the visible/no-JS path is the DOI/arXiv
+       links plus the plain-text record itself, all of which stay
+       selectable regardless of this element's hidden state. */
+    white-space: pre-wrap;
+  }
+</style>

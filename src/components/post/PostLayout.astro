@@ -1,0 +1,244 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import ReadingProgress from "./ReadingProgress.astro";
+import "./CodeBlockTheme.css";
+
+interface Props {
+  entry: CollectionEntry<"posts">;
+}
+const { entry } = Astro.props;
+const { title, date, description, tags } = entry.data;
+const tagList = Array.isArray(tags) ? tags : tags ? [tags] : [];
+const formattedDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+}).format(date);
+---
+
+<Base title={title} description={description}>
+  <!-- Self-hosted KaTeX CSS (Constraint 6: no external font/CSS fetches).
+       Copied from node_modules/katex/dist at build-authoring time into
+       public/fonts/katex/, trimmed to woff2-only @font-face src lists.
+       Base.astro (Task 2) has no named head slot, and a <link rel="stylesheet">
+       is valid flow content in the body per the HTML spec, so it's placed here
+       rather than editing Base.astro. -->
+  <link rel="stylesheet" href="/fonts/katex/katex.css" />
+
+  <ReadingProgress targetId="post-article" />
+
+  <article id="post-article" class="post" data-reveal="rise">
+    <header class="post__header">
+      <p class="post__meta">
+        <time datetime={date.toISOString()}>{formattedDate}</time>
+        {tagList.length > 0 && (
+          <span class="post__tags">
+            {tagList.map((tag) => (
+              <a class="post__tag" href={`/blog/tags/${tag.toLowerCase().replace(/\s+/g, "-")}/`}>#{tag}</a>
+            ))}
+          </span>
+        )}
+      </p>
+      <h1 class="post__title">{title}</h1>
+      {description && <p class="post__description">{description}</p>}
+    </header>
+
+    <div class="post-content">
+      <slot />
+    </div>
+
+    <footer class="post__footer">
+      <a href="/blog/">&larr; Back to all posts</a>
+    </footer>
+  </article>
+</Base>
+
+<script>
+  async function renderMermaidDiagrams() {
+    const blocks = Array.from(document.querySelectorAll<HTMLElement>("pre")).filter((el) => {
+      const codeEl = el.querySelector("code");
+      const isMermaid =
+        el.classList.contains("language-mermaid") ||
+        el.classList.contains("mermaid") ||
+        el.getAttribute("data-language") === "mermaid" ||
+        (codeEl && (codeEl.classList.contains("language-mermaid") || codeEl.classList.contains("mermaid")));
+      return isMermaid;
+    });
+
+    if (blocks.length === 0) return;
+
+    try {
+      const mermaid = (await import("mermaid")).default;
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: "neutral",
+        themeVariables: {
+          fontFamily: '"Satoshi", sans-serif',
+          fontSize: "14px",
+          primaryColor: "#f5f3ec",
+          primaryTextColor: "#1a201c",
+          primaryBorderColor: "#485c4b",
+          lineColor: "#485c4b",
+          tertiaryColor: "#f5f3ec",
+          nodeBorder: "#485c4b",
+        },
+        securityLevel: "loose",
+      });
+
+      for (let i = 0; i < blocks.length; i++) {
+        const block = blocks[i];
+        const code = block.textContent?.trim() || "";
+        if (!code) continue;
+
+        const container = document.createElement("div");
+        container.className = "mermaid-diagram";
+        container.style.marginBlock = "var(--space-6)";
+        container.style.overflowX = "auto";
+        container.style.display = "flex";
+        container.style.justifyContent = "center";
+        container.style.padding = "var(--space-4)";
+        container.style.background = "var(--color-surface)";
+        container.style.borderRadius = "var(--radius-md)";
+        container.style.border = "var(--border-width) solid var(--color-border)";
+
+        const id = `mermaid-svg-${i}-${Date.now()}`;
+        const { svg } = await mermaid.render(id, code);
+        container.innerHTML = svg;
+        block.replaceWith(container);
+      }
+    } catch (err) {
+      console.error("Failed to render Mermaid diagram:", err);
+    }
+  }
+
+  renderMermaidDiagrams();
+</script>
+
+<style>
+  .post {
+    max-width: var(--max-width-content);
+    margin-inline: auto;
+    padding-block: clamp(2.5rem, 5vw, 4.5rem) var(--space-8);
+    padding-inline: var(--space-gutter);
+  }
+
+  .post__header {
+    margin-bottom: var(--space-8);
+  }
+
+  .post__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--color-muted);
+    font-size: var(--fs-body-sm);
+    margin-bottom: var(--space-4);
+  }
+
+  .post__tags {
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  .post__tag {
+    color: var(--color-muted);
+    text-decoration: none;
+  }
+  .post__tag:hover,
+  .post__tag:focus-visible {
+    color: var(--color-link-hover);
+  }
+
+  .post__title {
+    font-size: var(--fs-display-lg);
+    margin-bottom: var(--space-3);
+  }
+
+  .post__description {
+    color: var(--color-muted);
+    font-size: var(--fs-body-lg);
+    line-height: var(--lh-relaxed);
+  }
+
+  .post-content {
+    font-size: var(--fs-body-lg);
+    line-height: var(--lh-relaxed);
+  }
+
+  .post-content :global(p),
+  .post-content :global(ul),
+  .post-content :global(ol),
+  .post-content :global(blockquote) {
+    margin-bottom: var(--space-5);
+  }
+
+  /* The global reset (src/styles/reset.css) sets `list-style: none` on all
+     lists so components can build their own bullet-free nav/card lists.
+     Author prose that uses a real <ul>/<ol> (e.g. a numbered list of rules)
+     needs that restored, or it silently collapses into unnumbered
+     run-on lines. */
+  .post-content :global(ul) {
+    list-style: disc;
+    padding-inline-start: 1.5em;
+  }
+
+  .post-content :global(ol) {
+    list-style: decimal;
+    padding-inline-start: 1.5em;
+  }
+
+  .post-content :global(li) {
+    margin-bottom: var(--space-2);
+  }
+
+  .post-content :global(h2) {
+    margin-top: var(--space-8);
+    margin-bottom: var(--space-4);
+  }
+
+  .post-content :global(h3) {
+    margin-top: var(--space-7);
+    margin-bottom: var(--space-3);
+  }
+
+  .post-content :global(img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+  }
+
+  .post-content :global(.caption) {
+    color: var(--color-muted);
+    font-size: var(--fs-caption);
+    text-align: center;
+    margin-top: var(--space-2);
+  }
+
+  .post-content :global(a) {
+    color: var(--color-link);
+  }
+
+  .post-content :global(blockquote) {
+    border-left: 3px solid var(--color-border-strong);
+    padding-left: var(--space-5);
+    color: var(--color-muted);
+    font-style: italic;
+  }
+
+  /* KaTeX display math: keep it inside the article measure and scrollable
+     rather than overflowing on narrow viewports. */
+  .post-content :global(.katex-display) {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: var(--space-2);
+  }
+
+  .post__footer {
+    margin-top: var(--space-9);
+    padding-top: var(--space-5);
+    border-top: var(--border-width) solid var(--color-border);
+  }
+</style>

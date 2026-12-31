@@ -1,0 +1,299 @@
+/**
+ * Design tokens — single source of truth for color, type, spacing, motion.
+ * Default identity: Precision Engineering / Scientific Editorial ("Quantum
+ * Computer Assembly & Cryogenic Descent").
+ *   Obsidian:  #101216  (primary ground)
+ *   Ivory:     #F0EDE5  (primary foreground text)
+ *   Gold:      #C7A36A  (gold-plated copper — primary accent)
+ *   Aluminium: #A8B2BC  (structural hairlines, technical callouts)
+ *   Cryo blue: #79C8E5  (millikelvin signals, microwave pulses, links)
+ */
+
+:root {
+  /* ---------------------------------------------------------------------
+   * Named precision palette
+   * ------------------------------------------------------------------- */
+  --obsidian: #101216;
+  --ivory: #f0ede5;
+  --gold: #c7a36a;
+  --aluminium: #a8b2bc;
+  --cryo: #79c8e5;
+
+  --obsidian-rgb: 16, 18, 22;
+  --ivory-rgb: 240, 237, 229;
+  --gold-rgb: 199, 163, 106;
+  --aluminium-rgb: 168, 178, 188;
+  --cryo-rgb: 121, 200, 229;
+
+  /* ---------------------------------------------------------------------
+   * Core semantic mapping (preserves legacy --ink/--cream/--accent names
+   * so all secondary routes adapt automatically)
+   * ------------------------------------------------------------------- */
+  --ink: var(--ivory);
+  --cream: var(--obsidian);
+  --accent: var(--gold);
+  --accent-secondary: var(--cryo);
+
+  --ink-rgb: 240, 237, 229;
+  --cream-rgb: 16, 18, 22;
+  --accent-rgb: 199, 163, 106;
+  --accent-secondary-rgb: 121, 200, 229;
+
+  --ink-05: rgba(var(--ink-rgb), 0.05);
+  --ink-10: rgba(var(--ink-rgb), 0.1);
+  --ink-15: rgba(var(--ink-rgb), 0.15);
+  --ink-20: rgba(var(--ink-rgb), 0.2);
+  --ink-30: rgba(var(--ink-rgb), 0.3);
+  --ink-40: rgba(var(--ink-rgb), 0.4);
+  --ink-50: rgba(var(--ink-rgb), 0.5);
+  --ink-60: rgba(var(--ink-rgb), 0.6);
+  --ink-70: rgba(var(--ink-rgb), 0.7);
+  --ink-75: rgba(var(--ink-rgb), 0.75);
+  --ink-80: rgba(var(--ink-rgb), 0.8);
+  --ink-90: rgba(var(--ink-rgb), 0.9);
+
+  --cream-05: rgba(var(--cream-rgb), 0.05);
+  --cream-10: rgba(var(--cream-rgb), 0.1);
+  --cream-20: rgba(var(--cream-rgb), 0.2);
+  --cream-40: rgba(var(--cream-rgb), 0.4);
+  --cream-60: rgba(var(--cream-rgb), 0.6);
+  --cream-80: rgba(var(--cream-rgb), 0.8);
+
+  --accent-10: rgba(var(--accent-rgb), 0.1);
+  --accent-20: rgba(var(--accent-rgb), 0.2);
+  --accent-40: rgba(var(--accent-rgb), 0.4);
+  --accent-60: rgba(var(--accent-rgb), 0.6);
+  --accent-80: rgba(var(--accent-rgb), 0.8);
+
+  --accent-secondary-10: rgba(var(--accent-secondary-rgb), 0.1);
+  --accent-secondary-20: rgba(var(--accent-secondary-rgb), 0.2);
+  --accent-secondary-40: rgba(var(--accent-secondary-rgb), 0.4);
+  --accent-secondary-60: rgba(var(--accent-secondary-rgb), 0.6);
+  --accent-secondary-80: rgba(var(--accent-secondary-rgb), 0.8);
+
+  /* Semantic aliases */
+  --color-bg: var(--obsidian);
+  --color-surface: rgba(var(--ivory-rgb), 0.04);
+  --color-surface-elevated: rgba(20, 24, 31, 0.78);
+  --color-overlay: rgba(var(--obsidian-rgb), 0.86);
+  --color-fg: var(--ivory);
+  --color-border: rgba(var(--aluminium-rgb), 0.2);
+  --color-border-strong: rgba(var(--gold-rgb), 0.48);
+  --color-muted: rgba(var(--ivory-rgb), 0.68);
+  --color-link: var(--cryo);
+  --color-link-underline: rgba(var(--cryo-rgb), 0.45);
+  --color-link-hover: var(--gold);
+  --color-on-accent: var(--obsidian);
+  --accent-strong: color-mix(in srgb, var(--accent), var(--ivory) 18%);
+  --accent-secondary-strong: color-mix(in srgb, var(--accent-secondary), var(--ivory) 18%);
+  --color-selection-bg: var(--gold);
+  --color-selection-fg: var(--obsidian);
+  --color-focus-ring: var(--cryo);
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 3px;
+
+  /* Cryo/gold technical surface helpers (compatibility with existing components) */
+  --glaze-bg: linear-gradient(270deg, rgba(199, 163, 106, 0.24) 0%, rgba(199, 163, 106, 0.14) 100%);
+  --glaze-bg-soft: rgba(var(--aluminium-rgb), 0.06);
+  --glaze-border: rgba(var(--aluminium-rgb), 0.24);
+  --glaze-shadow: none;
+  --glaze-shadow-hover: 0 0 0 1px rgba(var(--gold-rgb), 0.42);
+  --glaze-specular: none;
+  --glaze-sheen: none;
+  --glaze-surface: rgba(var(--ivory-rgb), 0.035);
+
+  /* Syntax highlighting (Shiki) — dark obsidian ramp */
+  --code-bg: rgba(var(--ivory-rgb), 0.05);
+  --code-fg: rgba(var(--ivory-rgb), 0.92);
+  --code-comment: rgba(var(--aluminium-rgb), 0.65);
+  --code-punctuation: rgba(var(--aluminium-rgb), 0.8);
+  --code-keyword: var(--gold);
+  --code-string: var(--cryo);
+  --code-function: var(--ivory);
+  --code-number: rgba(var(--gold-rgb), 0.9);
+
+  /* ---------------------------------------------------------------------
+   * Type — families (see fonts.css for @font-face)
+   * ------------------------------------------------------------------- */
+  --font-display: "Inknut Antiqua", Georgia, "Times New Roman", serif;
+  --font-text: "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --fs-hero: clamp(2.4rem, 4.6vw + 1.4rem, 5.2rem);
+  --fs-display-xl: clamp(2.1rem, 4.4vw, 3.9rem);
+  --fs-display-lg: clamp(1.7rem, 3.2vw, 2.85rem);
+  --fs-display-md: clamp(1.35rem, 2.2vw, 2rem);
+  --fs-display-sm: clamp(1.1rem, 1.6vw, 1.45rem);
+  --fs-body-xl: clamp(1.12rem, 1.1vw + 0.75rem, 1.32rem);
+  --fs-body-lg: clamp(1.02rem, 0.5vw + 0.82rem, 1.12rem);
+  --fs-body-md: 1rem;
+  --fs-body-sm: 0.875rem;
+  --fs-caption: 0.75rem;
+  --fs-mono: 0.85rem;
+
+  --lh-tight: 1.06;
+  --lh-snug: 1.2;
+  --lh-normal: 1.5;
+  --lh-relaxed: 1.7;
+
+  --ls-tight: -0.025em;
+  --ls-normal: 0;
+  --ls-wide: 0.05em;
+  --ls-widest: 0.16em;
+
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* ---------------------------------------------------------------------
+   * Spacing — 4px base scale
+   * ------------------------------------------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+  --space-11: 12rem;
+  --space-12: 16rem;
+
+  --space-section: clamp(3rem, 5vw, 5.5rem);
+  --space-gutter: clamp(1.25rem, 4.5vw, 3.75rem);
+
+  /* ---------------------------------------------------------------------
+   * Layout
+   * ------------------------------------------------------------------- */
+  --max-width-content: 54rem;
+  --max-width-wide: 78rem;
+  --max-width-full: 96rem;
+  --measure: 64ch;
+  --border-width: 1px;
+  --radius-sm: 2px;
+  --radius-md: 6px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  /* ---------------------------------------------------------------------
+   * Z-index / layer scale
+   * ------------------------------------------------------------------- */
+  --z-base: 0;
+  --z-grain: 5;
+  --z-content: 10;
+  --z-sticky: 20;
+  --z-header: 30;
+  --z-cursor: 40;
+  --z-overlay: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+
+  /* ---------------------------------------------------------------------
+   * Motion — easing + duration tokens
+   * ------------------------------------------------------------------- */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-power3: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-in-out-power3: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-linear: linear;
+
+  --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.42);
+  --shadow-3: 0 20px 48px rgba(0, 0, 0, 0.56);
+
+  --duration-instant: 100ms;
+  --duration-fast: 200ms;
+  --duration-base: 400ms;
+  --duration-slow: 700ms;
+  --duration-slower: 1200ms;
+  --duration-slowest: 2000ms;
+}
+
+/* ---------------------------------------------------------------------
+ * Alternative palettes (preserved in dev-only PaletteSwitcher)
+ * ------------------------------------------------------------------- */
+
+[data-theme="raw-clay"] {
+  --ink: #4e1e0a;
+  --cream: #d0b7a3;
+  --accent: #2aa29a;
+  --accent-secondary: #2aa29a;
+
+  --ink-rgb: 78, 30, 10;
+  --cream-rgb: 208, 183, 163;
+  --accent-rgb: 42, 162, 154;
+  --accent-secondary-rgb: 42, 162, 154;
+
+  --color-bg: var(--cream);
+  --color-fg: var(--ink);
+  --color-surface: var(--accent-10);
+  --color-surface-elevated: rgba(208, 183, 163, 0.9);
+  --color-border: var(--accent-20);
+  --color-border-strong: var(--accent-40);
+  --color-muted: var(--ink-80);
+  --color-link: var(--ink);
+  --color-link-underline: var(--accent);
+  --color-link-hover: color-mix(in srgb, var(--accent), var(--ink) 45%);
+  --color-on-accent: var(--ink);
+  --color-selection-bg: var(--ink);
+  --color-selection-fg: var(--cream);
+  --color-focus-ring: var(--accent);
+}
+
+[data-theme="vibrant"] {
+  --ink: #2b2b2b;
+  --cream: #eae1cc;
+  --accent: #344e3d;
+  --accent-secondary: #b23b3b;
+
+  --ink-rgb: 43, 43, 43;
+  --cream-rgb: 234, 225, 204;
+  --accent-rgb: 52, 78, 61;
+  --accent-secondary-rgb: 178, 59, 59;
+
+  --color-bg: var(--cream);
+  --color-fg: var(--ink);
+  --color-surface: var(--accent-10);
+  --color-surface-elevated: rgba(234, 225, 204, 0.92);
+  --color-border: var(--accent-20);
+  --color-border-strong: var(--accent-40);
+  --color-muted: var(--ink-70);
+  --color-link: var(--accent);
+  --color-link-underline: currentColor;
+  --color-link-hover: var(--accent-secondary);
+  --color-on-accent: var(--cream);
+  --color-selection-bg: var(--ink);
+  --color-selection-fg: var(--cream);
+  --color-focus-ring: var(--accent);
+}
+
+[data-theme="classic"] {
+  --ink: #1a201c;
+  --cream: #f5f3ec;
+  --accent: #485c4b;
+  --accent-secondary: #485c4b;
+
+  --ink-rgb: 26, 32, 28;
+  --cream-rgb: 245, 243, 236;
+  --accent-rgb: 72, 92, 75;
+  --accent-secondary-rgb: 72, 92, 75;
+
+  --color-bg: var(--cream);
+  --color-fg: var(--ink);
+  --color-surface: var(--accent-10);
+  --color-surface-elevated: rgba(245, 243, 236, 0.92);
+  --color-border: var(--accent-20);
+  --color-border-strong: var(--accent-40);
+  --color-muted: var(--ink-70);
+  --color-link: var(--accent);
+  --color-link-underline: currentColor;
+  --color-link-hover: var(--accent-secondary);
+  --color-on-accent: var(--cream);
+  --color-selection-bg: var(--ink);
+  --color-selection-fg: var(--cream);
+  --color-focus-ring: var(--accent);
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Probing ultrastrong light–matter coupling in open quantum systems",
+  "authors": [
+    "Ridolfo, A.",
+    "Rajendran, Jishnu",
+    "Giannelli, L.",
+    "Paladino, E.",
+    "Falci, G."
+  ],
+  "venue": "The European Physical Journal Special Topics",
+  "year": 2021,
+  "month": "may",
+  "volume": "230",
+  "number": "4",
+  "pages": "941--945",
+  "doi": "10.1140/epjs/s11734-021-00070-8",
+  "abstract": "Dynamically probing systems of ultrastrongly coupled light and matter by advanced coherent control have been recently proposed as a unique tool for detecting peculiar quantum features of this regime. Coherence allows in principle on-demand conversion of virtual photons dressing the entangled eigenstates of the system to real ones, with unitary efficiency and remarkable robustness. Here, we study this effect in the presence of decoherence, showing that also in far from ideal regimes is it possible to probe such peculiar features.",
+  "abbr": "EPJS",
+  "selected": true,
+  "citeKey": "Ridolfo2021"
+}

@@ -1,0 +1,25 @@
+---
+import { about } from "./aboutContent";
+---
+
+<div class="research">
+  <h2 class="research__eyebrow">Research interests</h2>
+  <p class="research__text" set:html={about.researchInterestsHtml} />
+</div>
+
+<style>
+  .research__eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-widest);
+    color: var(--gold);
+    margin-bottom: var(--space-3);
+  }
+
+  .research__text {
+    font-size: var(--fs-body-lg);
+    line-height: var(--lh-relaxed);
+    color: rgba(var(--ivory-rgb), 0.92);
+  }
+</style>

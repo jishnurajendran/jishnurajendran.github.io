@@ -1,0 +1,352 @@
+---
+import "../styles/reset.css";
+import "../styles/fonts.css";
+import "../styles/tokens.css";
+import "../styles/base.css";
+import GrainOverlay from "../components/GrainOverlay.astro";
+import Cursor from "../components/Cursor.astro";
+import PaletteSwitcher from "../components/dev/PaletteSwitcher.astro";
+import socials from "../data/socials.json";
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = "Jishnu Rajendran — Quantum Researcher working fluxonium qubits and QEC.",
+  image = "/img/prof_pic.jpg",
+  noindex = false,
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const ogImageURL = new URL(image, Astro.site);
+const siteName = "Jishnu Rajendran";
+const pageTitle = title === siteName ? title : `${title} · ${siteName}`;
+
+const orcidUrl = `https://orcid.org/${socials.orcid_id}`;
+const scholarUrl = `https://scholar.google.com/citations?user=${socials.scholar_userid}`;
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Jishnu Rajendran",
+  email: `mailto:${socials.email}`,
+  sameAs: [
+    orcidUrl,
+    scholarUrl,
+    `https://github.com/${socials.github_username}`,
+    `https://gitlab.com/${socials.gitlab_username}`,
+    `https://inspirehep.net/authors/${socials.inspirehep_id}`,
+    `https://www.scopus.com/authid/detail.uri?authorId=${socials.scopus_id}`,
+  ],
+  jobTitle: "Quantum Engineer — Device Theory",
+  affiliation: {
+    "@type": "Organization",
+    name: "QpiAI India Pvt Ltd",
+  },
+};
+
+const navLinks = [
+  { href: "/", label: "Index" },
+  { href: "/publications", label: "Publications" },
+  { href: "/projects", label: "Projects" },
+  { href: "/repositories", label: "Repositories" },
+  { href: "/blog", label: "Blog" },
+  { href: "/cv", label: "CV" },
+];
+
+const socialLinks = [
+  { label: "GitHub", href: `https://github.com/${socials.github_username}` },
+  { label: "GitLab", href: `https://gitlab.com/${socials.gitlab_username}` },
+  { label: "ORCID", href: orcidUrl },
+  { label: "Google Scholar", href: scholarUrl },
+  { label: "Inspire HEP", href: `https://inspirehep.net/authors/${socials.inspirehep_id}` },
+  { label: "Scopus", href: `https://www.scopus.com/authid/detail.uri?authorId=${socials.scopus_id}` },
+  { label: "Email", href: `mailto:${socials.email}` },
+  ...(socials.rss_icon ? [{ label: "RSS", href: "/rss.xml" }] : []),
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    {
+      import.meta.env.DEV && (
+        <script is:inline>
+          (function () {
+            var t = localStorage.getItem("cryostat-theme-preview");
+            if (t && t !== "current") document.documentElement.dataset.theme = t;
+          })();
+        </script>
+      )
+    }
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonicalURL} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={ogImageURL} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL} />
+
+    <!-- Font preloads (Constraint 6: self-hosted, no external requests) -->
+    <link
+      rel="preload"
+      href="/fonts/inknut-antiqua/inknut-antiqua-latin-600-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/satoshi/Satoshi-Variable.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/jetbrains-mono/JetBrainsMono-Regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(personJsonLd)} />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <GrainOverlay />
+    <Cursor />
+
+    <header class="site-header">
+      <a href="/" class="site-header__mark">Jishnu Rajendran</a>
+      <nav class="site-header__nav" aria-label="Primary">
+        <ul>
+          {
+            navLinks.map((link) => {
+              const isCurrent =
+                link.href === "/"
+                  ? Astro.url.pathname === "/"
+                  : Astro.url.pathname.startsWith(link.href);
+              return (
+                <li>
+                  <a href={link.href} aria-current={isCurrent ? "page" : undefined}>
+                    {link.label}
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <p class="site-footer__note">
+        &copy; {new Date().getFullYear()} Jishnu Rajendran.
+      </p>
+      <ul class="site-footer__socials" aria-label="Social links">
+        {
+          socialLinks.map((s) => (
+            <li>
+              <a href={s.href} rel="me noopener" target={s.href.startsWith("mailto:") ? undefined : "_blank"}>
+                {s.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </footer>
+
+    <a href="#main" class="back-to-top" aria-label="Back to top">↑</a>
+
+    {import.meta.env.DEV && <PaletteSwitcher />}
+
+    <style>
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-header);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+        padding: var(--space-3) var(--space-gutter);
+        border-bottom: var(--border-width) solid var(--color-border);
+        background: rgba(var(--obsidian-rgb), 0.78);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+
+      .site-header__mark {
+        font-family: var(--font-display);
+        font-size: var(--fs-body-lg);
+        font-weight: var(--fw-medium);
+        color: var(--ivory);
+        text-decoration: none;
+        letter-spacing: var(--ls-tight);
+      }
+
+      .site-header__mark:hover,
+      .site-header__mark:focus-visible {
+        color: var(--gold);
+      }
+
+      .site-header__nav ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-4);
+        font-family: var(--font-mono);
+        font-size: var(--fs-caption);
+        font-weight: var(--fw-regular);
+        letter-spacing: var(--ls-wide);
+        text-transform: uppercase;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .site-header__nav a {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        padding: 0.35rem 0.6rem;
+        border: var(--border-width) solid transparent;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: rgba(var(--ivory-rgb), 0.76);
+        text-decoration: none;
+        transition:
+          color var(--duration-fast) var(--ease-out-expo),
+          border-color var(--duration-fast) var(--ease-out-expo),
+          background-color var(--duration-fast) var(--ease-out-expo);
+      }
+
+      .site-header__nav a:hover,
+      .site-header__nav a:focus-visible {
+        color: var(--ivory);
+        border-color: rgba(var(--gold-rgb), 0.35);
+        background: rgba(var(--gold-rgb), 0.08);
+      }
+
+      .site-header__nav a[aria-current="page"] {
+        color: var(--gold);
+        border-color: rgba(var(--gold-rgb), 0.48);
+        background: rgba(var(--gold-rgb), 0.08);
+      }
+
+      main {
+        position: relative;
+        z-index: var(--z-content);
+        min-height: 60vh;
+      }
+
+      .site-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+        padding: var(--space-7) var(--space-gutter);
+        border-top: var(--border-width) solid var(--color-border);
+        color: var(--color-muted);
+        font-size: var(--fs-body-sm);
+      }
+
+      .site-footer__socials {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-4);
+      }
+
+      .back-to-top {
+        position: fixed;
+        right: var(--space-5);
+        bottom: var(--space-5);
+        z-index: var(--z-sticky);
+        width: 2.75rem;
+        height: 2.75rem;
+        display: grid;
+        place-items: center;
+        background: var(--cream-80);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: var(--border-width) solid var(--color-border);
+        border-radius: var(--radius-pill);
+        color: var(--color-fg);
+        text-decoration: none;
+        font-size: var(--fs-body-lg);
+        box-shadow: var(--shadow-2);
+        opacity: 0;
+        transform: translateY(0.5rem);
+        pointer-events: none;
+        transition:
+          opacity var(--duration-fast) var(--ease-out-expo),
+          transform var(--duration-fast) var(--ease-out-expo);
+      }
+
+      .back-to-top.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+
+      .back-to-top:hover {
+        border-color: var(--color-border-strong);
+        color: var(--color-fg);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .back-to-top {
+          transition: none;
+        }
+      }
+
+      @media print {
+        .site-header,
+        .site-footer,
+        .back-to-top {
+          display: none;
+        }
+      }
+    </style>
+
+    <script>
+      const backToTop = document.querySelector<HTMLElement>(".back-to-top");
+      if (backToTop) {
+        const onScroll = () => {
+          backToTop.classList.toggle("is-visible", window.scrollY > 480);
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+      }
+    </script>
+  </body>
+</html>

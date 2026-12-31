@@ -1,0 +1,19 @@
+{
+  "title": "Playing a true Parrondo's game with a three-state coin on a quantum walk",
+  "authors": [
+    "Rajendran, Jishnu",
+    "Benjamin, Colin"
+  ],
+  "venue": "EPL (Europhysics Letters)",
+  "year": 2018,
+  "month": "jun",
+  "volume": "122",
+  "number": "4",
+  "pages": "40004",
+  "doi": "10.1209/0295-5075/122/40004",
+  "abstract": "Playing a Parrondo's game with a qutrit is the subject of this paper. We show that a true quantum Parrondo's game can be played with a 3-state coin (qutrit) in a 1D quantum walk in contrast to the fact that playing a true Parrondo's game with a 2-state coin (qubit) in 1D quantum walk fails in the asymptotic limits.",
+  "abbr": "EPL",
+  "selected": false,
+  "preview": "coin-toss.gif",
+  "citeKey": "Rajendran_2018"
+}

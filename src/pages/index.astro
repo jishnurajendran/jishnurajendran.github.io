@@ -1,0 +1,473 @@
+---
+import Base from "../layouts/Base.astro";
+import SelectedPublications from "../components/pub/SelectedPublications.astro";
+import Thesis from "../components/editorial/Thesis.astro";
+import Bio from "../components/editorial/Bio.astro";
+import Expertise from "../components/editorial/Expertise.astro";
+import ResearchInterests from "../components/editorial/ResearchInterests.astro";
+import Contact from "../components/editorial/Contact.astro";
+import CryoGauge from "../components/story/CryoGauge.astro";
+
+const roles = ["Quantum Researcher", "Quantum Algorithms", "Hardware Theory"];
+---
+
+<Base title="Jishnu Rajendran">
+  <!-- Fixed full-viewport 3D Cryostat & Quantum Computer Assembly Canvas -->
+  <div class="cryo-stage" id="cryostat-stage" aria-hidden="true">
+    <div class="cryo-stage__canvas" id="cryostat-canvas-mount"></div>
+    <div class="cryo-stage__scrim"></div>
+    <div class="cryo-stage__annotations" id="cad-annotations"></div>
+  </div>
+
+  <!-- Persistent Cryogenic Stage Temperature Gauge -->
+  <CryoGauge />
+
+  <!-- Continuous Personal Narrative (5 crisp chapters over the assembling 3D cryostat) -->
+  <div class="story" id="story-root">
+    <!-- Intro -->
+    <section class="story-chapter story-chapter--hero" id="ch-intro" data-chapter-idx="0">
+      <div class="story-chapter__inner">
+        <h1 class="story-title">Jishnu Rajendran</h1>
+        <ul class="story-roles" aria-label="Research roles">
+          {roles.map((r) => <li>{r}</li>)}
+        </ul>
+        <p class="story-scroll-cue">
+          <span class="story-scroll-cue__line" aria-hidden="true"></span>
+          Scroll to explore
+        </p>
+      </div>
+    </section>
+
+    <!-- Research Interests & Expertise -->
+    <section class="story-chapter" id="ch-research" data-chapter-idx="1">
+      <div class="story-panel">
+        <ResearchInterests />
+        <div class="story-divider" aria-hidden="true"></div>
+        <Expertise />
+      </div>
+    </section>
+
+    <!-- Focus & Background -->
+    <section class="story-chapter" id="ch-about" data-chapter-idx="2">
+      <div class="story-panel">
+        <Thesis />
+        <Bio />
+      </div>
+    </section>
+
+    <!-- Selected Publications -->
+    <section class="story-chapter" id="ch-pubs" data-chapter-idx="3">
+      <div class="story-panel story-panel--wide">
+        <SelectedPublications limit={3} heading="Selected publications" />
+      </div>
+    </section>
+
+    <!-- Get in touch -->
+    <section class="story-chapter story-chapter--last" id="ch-qec" data-chapter-idx="4">
+      <div class="story-panel">
+        <Contact />
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { initMotion } from "../scripts/motion/motion";
+
+  gsap.registerPlugin(ScrollTrigger);
+  initMotion();
+
+  // Temperature zooms OUTWARD with the camera: 12 mK at the coherent quantum
+  // core / sapphire die (top) -> 15 mK -> 100 mK -> 4 K -> 300 K full system.
+  const STAGE_TEMPS = [
+    { p: 0.0, kelvin: 0.012 },
+    { p: 0.24, kelvin: 0.015 },
+    { p: 0.5, kelvin: 0.1 },
+    { p: 0.78, kelvin: 4.0 },
+    { p: 1.0, kelvin: 300.0 },
+  ];
+
+  function formatTemp(p: number): { text: string; cold: boolean } {
+    let idx = 0;
+    for (let i = 0; i < STAGE_TEMPS.length - 1; i++) {
+      if (p >= STAGE_TEMPS[i].p) idx = i;
+    }
+    const a = STAGE_TEMPS[idx];
+    const b = STAGE_TEMPS[Math.min(idx + 1, STAGE_TEMPS.length - 1)];
+    const t = Math.max(0, Math.min(1, (p - a.p) / Math.max(0.0001, b.p - a.p)));
+    // Log-space interpolation feels natural across 4 orders of magnitude (12 mK -> 300 K)
+    const kelvin = Math.exp(Math.log(a.kelvin) + (Math.log(b.kelvin) - Math.log(a.kelvin)) * t);
+    if (kelvin < 1.0) {
+      return { text: `${Math.round(kelvin * 1000)} mK`, cold: true };
+    }
+    return {
+      text: `${kelvin < 10 ? kelvin.toFixed(1) : Math.round(kelvin)} K`,
+      cold: kelvin < 15,
+    };
+  }
+
+  const tempEl = document.getElementById("cryo-temp-readout");
+  const fillEl = document.getElementById("cryo-gauge-fill");
+  const stops = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-cryo-idx]"));
+  const stopProgress = [0.0, 0.24, 0.5, 0.78, 0.96];
+
+  function updateGauge(p: number) {
+    const t = formatTemp(p);
+    if (tempEl) {
+      tempEl.textContent = t.text;
+      tempEl.classList.toggle("is-cold", t.cold);
+    }
+    if (fillEl) {
+      fillEl.style.transform = `scaleY(${Math.max(0, Math.min(1, p)).toFixed(4)})`;
+    }
+    let activeIdx = 0;
+    for (let i = 0; i < stopProgress.length; i++) {
+      if (p >= stopProgress[i] - 0.1) activeIdx = i;
+    }
+    stops.forEach((btn, i) => {
+      btn.classList.toggle("is-active", i === activeIdx);
+      btn.classList.toggle("is-passed", i < activeIdx);
+    });
+  }
+
+  async function initCryostatExperience() {
+    const mount = document.getElementById("cryostat-canvas-mount");
+    const annotationsEl = document.getElementById("cad-annotations");
+    if (!mount) return;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const { createCryostatScene } = await import("../scripts/webgl/cryostatScene");
+    const scene = createCryostatScene(mount);
+
+    const resize = () => {
+      scene.setSize(window.innerWidth, window.innerHeight);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    const computeScrollProgress = () => {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      return Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    };
+
+    const onScroll = () => {
+      const p = computeScrollProgress();
+      scene.setProgress(p);
+      updateGauge(p);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    const onPointer = (e: PointerEvent) => {
+      if (prefersReduced || e.pointerType !== "mouse") return;
+      const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+      scene.setPointer(nx, ny);
+    };
+    window.addEventListener("pointermove", onPointer, { passive: true });
+
+    const anchorEls = new Map<string, HTMLElement>();
+
+    function syncAnnotations(anchors: Awaited<ReturnType<typeof scene.render>>) {
+      if (!annotationsEl) return;
+      const showLabels = window.innerWidth >= 900;
+      if (!showLabels) {
+        annotationsEl.style.display = "none";
+        return;
+      }
+      annotationsEl.style.display = "";
+
+      for (const a of anchors) {
+        let el = anchorEls.get(a.id);
+        if (!el) {
+          el = document.createElement("div");
+          el.className = "cad-tag";
+          el.innerHTML = `<span class="cad-tag__dot"></span><span class="cad-tag__line"></span><div class="cad-tag__meta"><strong>${a.label}</strong><span>${a.detail}</span></div>`;
+          annotationsEl.appendChild(el);
+          anchorEls.set(a.id, el);
+        }
+        el.style.left = `${(a.x * 100).toFixed(2)}%`;
+        el.style.top = `${(a.y * 100).toFixed(2)}%`;
+        el.classList.toggle("cad-tag--flip", a.x > 0.78);
+        el.style.opacity = a.visible ? a.opacity.toFixed(3) : "0";
+      }
+    }
+
+    if (prefersReduced) {
+      scene.setProgress(0.76);
+      const anchors = scene.render(0);
+      syncAnnotations(anchors);
+      return;
+    }
+
+    const startTime = performance.now();
+    const tick = () => {
+      const elapsed = (performance.now() - startTime) * 0.001;
+      const anchors = scene.render(elapsed);
+      syncAnnotations(anchors);
+    };
+    gsap.ticker.add(tick);
+
+    window.addEventListener("beforeunload", () => {
+      gsap.ticker.remove(tick);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointermove", onPointer);
+      scene.dispose();
+    });
+  }
+
+  initCryostatExperience();
+</script>
+
+<style>
+  .cryo-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background:
+      radial-gradient(60% 55% at 72% 48%, rgba(121, 200, 229, 0.075) 0%, transparent 65%),
+      radial-gradient(50% 45% at 62% 28%, rgba(199, 163, 106, 0.07) 0%, transparent 60%),
+      var(--obsidian);
+  }
+
+  .cryo-stage__canvas {
+    position: absolute;
+    inset: 0;
+  }
+
+  .cryo-stage__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(16, 18, 22, 0.88) 0%,
+      rgba(16, 18, 22, 0.62) 38%,
+      rgba(16, 18, 22, 0.14) 68%,
+      rgba(16, 18, 22, 0.25) 100%
+    );
+  }
+
+  .cryo-stage__annotations {
+    position: absolute;
+    inset: 0;
+  }
+
+  :global(.cad-tag) {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transform: translate(-4px, -50%);
+    pointer-events: none;
+    transition: opacity 180ms linear;
+  }
+
+  :global(.cad-tag--flip) {
+    flex-direction: row-reverse;
+    transform: translate(calc(-100% + 4px), -50%);
+  }
+
+  :global(.cad-tag__dot) {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--cryo);
+    box-shadow: 0 0 10px rgba(121, 200, 229, 0.9);
+    flex-shrink: 0;
+  }
+
+  :global(.cad-tag__line) {
+    width: 24px;
+    height: 1px;
+    background: rgba(199, 163, 106, 0.72);
+    flex-shrink: 0;
+  }
+
+  :global(.cad-tag__meta) {
+    display: flex;
+    flex-direction: column;
+    padding: 0.24rem 0.52rem;
+    background: rgba(16, 18, 22, 0.9);
+    border: 1px solid rgba(168, 178, 188, 0.38);
+    border-radius: 2px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  :global(.cad-tag__meta strong) {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--ivory);
+    white-space: nowrap;
+  }
+
+  :global(.cad-tag__meta span) {
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.04em;
+    color: var(--cryo);
+    white-space: nowrap;
+  }
+
+  .story {
+    position: relative;
+    z-index: var(--z-content);
+    padding-inline: var(--space-gutter);
+    padding-right: clamp(1.25rem, 6vw, 5.5rem);
+  }
+
+  .story-chapter {
+    min-height: 92vh;
+    display: flex;
+    align-items: center;
+    padding-block: clamp(4rem, 9vh, 7rem);
+  }
+
+  .story-chapter--hero {
+    min-height: 92vh;
+    align-items: center;
+  }
+
+  .story-chapter--last {
+    min-height: 76vh;
+  }
+
+  .story-chapter__inner {
+    max-width: 39rem;
+  }
+
+  .story-panel {
+    width: 100%;
+    max-width: 41rem;
+    padding: clamp(1.5rem, 3vw, 2.35rem);
+    background: rgba(16, 18, 22, 0.72);
+    border: var(--border-width) solid rgba(var(--aluminium-rgb), 0.22);
+    border-radius: var(--radius-md);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: var(--shadow-2);
+  }
+
+  .story-panel--wide {
+    max-width: 44rem;
+  }
+
+  .story-divider {
+    height: 1px;
+    background: rgba(var(--aluminium-rgb), 0.18);
+    margin-block: var(--space-5);
+  }
+
+  .story-panel :global(.selected-pubs) {
+    padding: 0;
+  }
+
+  .story-panel :global(.selected-pubs__heading) {
+    font-size: var(--fs-display-sm);
+    color: var(--ivory);
+  }
+
+  .story-panel :global(.pub-record) {
+    border-color: rgba(var(--aluminium-rgb), 0.18);
+  }
+
+  .story-title {
+    font-family: var(--font-display);
+    font-size: var(--fs-hero);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--ls-tight);
+    color: var(--ivory);
+    margin: 0;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+  }
+
+  .story-roles {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-5) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .story-roles li {
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.85rem;
+    border-radius: var(--radius-sm);
+    border: var(--border-width) solid rgba(var(--aluminium-rgb), 0.3);
+    background: rgba(var(--obsidian-rgb), 0.72);
+    color: var(--ivory);
+  }
+
+  .story-roles li:nth-child(1) {
+    border-color: rgba(var(--gold-rgb), 0.55);
+    color: var(--gold);
+  }
+
+  .story-roles li:nth-child(2) {
+    border-color: rgba(var(--cryo-rgb), 0.55);
+    color: var(--cryo);
+  }
+
+  .story-scroll-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-top: var(--space-7);
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(var(--aluminium-rgb), 0.82);
+  }
+
+  .story-scroll-cue__line {
+    width: 2.2rem;
+    height: 1px;
+    background: linear-gradient(90deg, var(--gold), var(--cryo));
+  }
+
+  :global(.site-footer) {
+    position: relative;
+    z-index: var(--z-content);
+    padding-bottom: clamp(4.5rem, 8vh, 6rem);
+    background: rgba(16, 18, 22, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  @media (max-width: 960px) {
+    .cryo-stage__scrim {
+      background: linear-gradient(
+        180deg,
+        rgba(16, 18, 22, 0.5) 0%,
+        rgba(16, 18, 22, 0.74) 48%,
+        rgba(16, 18, 22, 0.88) 100%
+      );
+    }
+
+    .story-chapter {
+      min-height: auto;
+      padding-block: clamp(3rem, 7vh, 4.5rem);
+    }
+
+    .story-chapter--hero {
+      min-height: 78vh;
+    }
+
+    .story-panel,
+    .story-panel--wide {
+      max-width: 100%;
+    }
+  }
+</style>

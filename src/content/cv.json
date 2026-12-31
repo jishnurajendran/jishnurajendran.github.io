@@ -1,0 +1,36 @@
+{
+  "_comment": "CV data — seeded ONLY with facts verifiable from legacy/_pages/about.md and legacy/_bibliography/papers.bib. legacy/_data/cv.yml, coauthors.yml, and venues.yml are al-folio's Albert Einstein placeholder boilerplate and were NOT used as a source. Every field below with no verifiable source value is left empty (see _todo) — do not fill these in without a real source; do not fabricate.",
+  "name": "Jishnu Rajendran",
+  "education": [
+    {
+      "institution": "Universita degli Studi di Catania",
+      "department": "Dipartimento di Fisica e Astronomia \"Ettore Majorana\"",
+      "degree": "PhD",
+      "thesis": "Ultra-Strong coupling in open quantum systems for Quantum technology",
+      "year": 2024,
+      "start_year": "",
+      "_todo": "Jishnu — exact start year of PhD not present in legacy source, left empty"
+    }
+  ],
+  "employment": [
+    {
+      "organization": "QpiAI India Pvt Ltd",
+      "role": "Quantum Engineer - Device Theory",
+      "location": "India",
+      "start_date": "June 2025",
+      "end_date": "",
+      "_todo": "Jishnu — start date not present in legacy source; end_date left empty as present role, confirm if it should stay empty"
+    }
+  ],
+  "publications": {
+    "source": "content/publications",
+    "_comment": "Full list lives in src/content/publications/*.json (7 entries, this task). Not duplicated here — the CV page (Task 6) reads the publications collection directly."
+  },
+  "grants": [],
+  "awards": [],
+  "teaching": [],
+  "talks": [],
+  "service": [],
+  "skills": [],
+  "_todo": "Jishnu — grants, awards, teaching, talks, service had no verifiable source in legacy/ and are intentionally left empty; fill in with real data, do not let another agent invent entries. skills is left empty because the about.md 'Expertise' list already lives verbatim in about.md and is not duplicated here as a CV 'skills' section to avoid inventing structure not present in the source."
+}

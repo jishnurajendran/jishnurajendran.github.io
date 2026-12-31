@@ -1,0 +1,341 @@
+---
+/**
+ * Hero — intro sequence + WebGL phase-field canvas.
+ * Props signature is FROZEN (Task 2 stub contract) — do not change it.
+ */
+interface Props {
+  name: string;
+  roles: string[];
+}
+
+const { name, roles } = Astro.props;
+---
+
+<section class="hero" id="hero" aria-label="Introduction">
+  <div class="hero-canvas-frame" id="hero-canvas-frame">
+    <img
+      id="hero-poster"
+      class="hero-poster"
+      src="/img/hero-poster.webp"
+      alt=""
+      role="presentation"
+      fetchpriority="high"
+      decoding="async"
+      width="1600"
+      height="1000"
+    />
+    <div id="hero-canvas-mount" class="hero-canvas-mount" aria-hidden="true"></div>
+    <div class="hero-scrim" aria-hidden="true"></div>
+  </div>
+
+  <div class="hero-content">
+    <h1 class="hero-name" id="hero-name">{name}</h1>
+    <ul class="hero-roles" id="hero-roles">
+      {roles.map((role) => <li class="hero-role">{role}</li>)}
+    </ul>
+  </div>
+
+  <button type="button" class="hero-skip" id="hero-skip">Skip intro</button>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: clamp(380px, 45vh, 520px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    background: var(--cream);
+    padding: var(--space-gutter);
+    padding-block: clamp(3rem, 6vw, 5rem) var(--space-6);
+  }
+
+  /* Fixed aspect box reserved up front from the poster's intrinsic
+   * width/height attributes — the canvas that mounts later is absolutely
+   * positioned inside this exact box, so its arrival causes zero CLS. */
+  .hero-canvas-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: var(--z-base);
+  }
+
+  .hero-poster,
+  .hero-canvas-mount {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero-canvas-mount {
+    pointer-events: none;
+  }
+
+  /* Constraint 1/8 fix (Task 8): the WebGL phase field's dark passages can
+   * land directly under the name/role text as the shader animates, and the
+   * static poster has the same risk in its darkest region. A token-derived
+   * cream scrim sits between canvas and text so ink-on-cream contrast holds
+   * at every frame, not just the frame each per-task review happened to see.
+   * Feathered from transparent (top) to --cream-80 well before the text
+   * baseline, then a flat --cream-80 floor under the whole content block —
+   * measured at >=8.6:1 against a fully black backdrop, see task-8-report.md. */
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      var(--cream-80) 0%,
+      var(--cream-80) 62%,
+      var(--cream-60) 74%,
+      var(--cream-20) 86%,
+      transparent 100%
+    );
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: var(--z-content);
+    max-width: var(--max-width-wide);
+    margin-inline: auto;
+    width: 100%;
+  }
+
+  .hero-name {
+    font-family: var(--font-display);
+    font-size: var(--fs-hero);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--ls-tight);
+    color: var(--ink);
+    margin: 0;
+    text-shadow:
+      0 0 0.4em var(--cream-80),
+      0 0 0.9em var(--cream-60);
+    clip-path: inset(0 0 0 0);
+  }
+
+  .hero-roles {
+    list-style: none;
+    margin: clamp(1.5rem, 4vw, 3rem) 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    font-family: var(--font-text);
+  }
+
+  .hero-role {
+    font-family: var(--font-mono);
+    font-size: var(--fs-body-sm);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    padding: var(--space-1) var(--space-3);
+    border: none;
+    border-radius: var(--radius-pill);
+    color: var(--cream);
+    transition:
+      transform var(--duration-fast) var(--ease-out-expo),
+      box-shadow var(--duration-fast) var(--ease-out-expo);
+  }
+
+  /* Solid stamp-like badges — one role, one palette color each. Under the
+   * Raw Clay theme, the turquoise pills carry a smooth glazed-ceramic
+   * specular highlight + rim reflection so they read like glossy turquoise
+   * beads resting on matte raw clay. */
+  .hero-role:nth-child(1),
+  .hero-role:nth-child(2) {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--glaze-bg);
+    border: var(--border-width) solid var(--glaze-border);
+    color: var(--color-on-accent);
+    font-weight: var(--fw-medium);
+    box-shadow: var(--glaze-shadow);
+  }
+
+  /* Right-edge specular rim — keeps the shine strictly on the very right
+   * bevel so the label in the center stays completely unobstructed. */
+  .hero-role:nth-child(1)::before,
+  .hero-role:nth-child(2)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: 14%;
+    right: 1px;
+    width: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--glaze-specular);
+    pointer-events: none;
+  }
+
+  .hero-role:nth-child(1)::after,
+  .hero-role:nth-child(2)::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--glaze-sheen);
+    transform: translateX(120%);
+    transition: transform 700ms var(--ease-out-expo);
+    pointer-events: none;
+  }
+
+  .hero-role:nth-child(1):hover,
+  .hero-role:nth-child(2):hover,
+  .hero-role:nth-child(1).is-active,
+  .hero-role:nth-child(2).is-active {
+    box-shadow: var(--glaze-shadow-hover);
+  }
+
+  .hero-role:nth-child(1):hover::after,
+  .hero-role:nth-child(2):hover::after,
+  .hero-role:nth-child(1).is-active::after,
+  .hero-role:nth-child(2).is-active::after {
+    transform: translateX(-120%);
+  }
+
+  .hero-role:nth-child(3) {
+    background: var(--ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-role:nth-child(1)::after,
+    .hero-role:nth-child(2)::after {
+      display: none;
+    }
+  }
+
+  .hero-role:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-2);
+  }
+
+  /* Rotator focus — one pill at a time gets a lift + shadow. Applied by JS
+   * cycling .is-active across .hero-role elements; falls back to static
+   * row if JS never runs. */
+  .hero-role.is-active {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-2);
+  }
+
+  .hero-skip {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    z-index: var(--z-overlay);
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    background: none;
+    border: var(--border-width) solid var(--color-border-strong);
+    color: var(--color-fg);
+    padding: var(--space-2) var(--space-3);
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--ease-out-expo);
+  }
+
+  .hero-skip.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-skip {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+  import { splitText } from "../../scripts/motion/split";
+  import { mountHeroCanvas } from "../../scripts/webgl/init";
+
+  const SESSION_KEY = "hero-intro-seen";
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const nameEl = document.getElementById("hero-name") as HTMLElement | null;
+  const rolesEl = document.getElementById("hero-roles");
+  const roleItems = rolesEl ? Array.from(rolesEl.querySelectorAll(".hero-role")) : [];
+  const skipBtn = document.getElementById("hero-skip");
+  const canvasMount = document.getElementById("hero-canvas-mount");
+  const posterImg = document.getElementById("hero-poster") as HTMLImageElement | null;
+
+  function runIntro() {
+    if (!nameEl) return;
+
+    const alreadySeen = sessionStorage.getItem(SESSION_KEY) === "1";
+
+    if (prefersReducedMotion || alreadySeen) {
+      // End state immediately: fully visible name/roles, no mask, no stagger.
+      gsap.set(nameEl, { clipPath: "inset(0 0 0 0)" });
+      gsap.set(roleItems, { opacity: 1, y: 0 });
+      sessionStorage.setItem(SESSION_KEY, "1");
+      // Rotator is decorative focus-cycling between existing pills; skip
+      // it entirely under reduced-motion so the row remains fully static.
+      if (!prefersReducedMotion) startRoleRotator();
+      return;
+    }
+
+    sessionStorage.setItem(SESSION_KEY, "1");
+
+    const split = splitText(nameEl, { type: "lines" });
+    gsap.set(nameEl, { clipPath: "inset(0 0 100% 0)" });
+    gsap.set(roleItems, { opacity: 0, y: 16 });
+
+    if (skipBtn) skipBtn.classList.add("is-visible");
+
+    const tl = gsap.timeline({
+      defaults: { ease: "expo.out" },
+      onComplete: () => {
+        split.cleanup();
+        skipBtn?.classList.remove("is-visible");
+        startRoleRotator();
+      },
+    });
+
+    tl.to(nameEl, { clipPath: "inset(0 0 0% 0)", duration: 1.1 })
+      .to(roleItems, { opacity: 1, y: 0, duration: 0.6, stagger: 0.08 }, "-=0.5");
+
+    const skip = () => {
+      tl.progress(1);
+    };
+    skipBtn?.addEventListener("click", skip, { once: true });
+  }
+
+  // Cycles an .is-active class through .hero-role items every 2.2s.
+  // Pure class toggle; the visible change is driven by the CSS transition
+  // already declared on .hero-role, so no tween library is needed here.
+  function startRoleRotator() {
+    if (!roleItems.length) return;
+    let i = -1;
+    const ROTATE_MS = 2200;
+    const tick = () => {
+      roleItems.forEach((el) => el.classList.remove("is-active"));
+      i = (i + 1) % roleItems.length;
+      roleItems[i].classList.add("is-active");
+    };
+    tick();
+    window.setInterval(tick, ROTATE_MS);
+  }
+
+  runIntro();
+
+  async function mountCanvas() {
+    if (!canvasMount || !posterImg) return;
+    // Wait for layout to settle so the frame has real dimensions before the
+    // canvas measures its container.
+    await new Promise((r) => requestAnimationFrame(() => r(undefined)));
+    await mountHeroCanvas(canvasMount, posterImg);
+  }
+
+  mountCanvas();
+</script>

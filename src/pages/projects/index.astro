@@ -1,0 +1,38 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getCollection } from "astro:content";
+import ProjectCard from "../../components/project/ProjectCard.astro";
+
+const projects = (await getCollection("projects")).sort(
+  (a, b) => (a.data.importance ?? 99) - (b.data.importance ?? 99),
+);
+---
+
+<Base title="Projects" description="Software and research projects by Jishnu Rajendran.">
+  <section class="projects-intro">
+    <h1>Projects</h1>
+  </section>
+
+  <section class="projects-grid" data-reveal-stagger="0.08">
+    {
+      projects.map((entry) => (
+        <div data-reveal="rise">
+          <ProjectCard entry={entry} />
+        </div>
+      ))
+    }
+  </section>
+
+  <style>
+    .projects-intro {
+      padding: var(--space-section) var(--space-gutter) var(--space-6);
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+      gap: var(--space-5);
+      padding: 0 var(--space-gutter) var(--space-9);
+    }
+  </style>
+</Base>

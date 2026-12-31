@@ -1,0 +1,437 @@
+---
+/**
+ * Repositories page — cards for the 5 repos in src/data/repositories.json
+ * (Task 1). Stars/description/language are fetched from the GitHub REST
+ * API at BUILD TIME ONLY (this is a .astro frontmatter fetch, which runs
+ * during `astro build`/`astro dev` SSG, never in the client). If the API
+ * call fails for any reason — rate limit, offline, network error, non-200
+ * response — we fall back to the local JSON's repo name (owner/repo
+ * split) plus placeholder star/description/language values, and the page
+ * still renders fully. The build must never fail because of this fetch.
+ */
+import Base from "../layouts/Base.astro";
+import repositories from "../data/repositories.json";
+
+interface RepoCardData {
+  fullName: string;
+  owner: string;
+  name: string;
+  description: string | null;
+  stars: number | null;
+  language: string | null;
+  htmlUrl: string;
+  fromFallback: boolean;
+}
+
+async function fetchRepo(fullName: string): Promise<RepoCardData> {
+  const [owner, name] = fullName.split("/");
+  const fallback: RepoCardData = {
+    fullName,
+    owner,
+    name,
+    description: null,
+    stars: null,
+    language: null,
+    htmlUrl: `https://github.com/${fullName}`,
+    fromFallback: true,
+  };
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${fullName}`, {
+      headers: { Accept: "application/vnd.github+json" },
+    });
+    if (!res.ok) {
+      console.warn(`[repositories.astro] GitHub API returned ${res.status} for ${fullName}; using local fallback.`);
+      return fallback;
+    }
+    const data = await res.json();
+    return {
+      fullName,
+      owner,
+      name,
+      description: data.description ?? null,
+      stars: typeof data.stargazers_count === "number" ? data.stargazers_count : null,
+      language: data.language ?? null,
+      htmlUrl: data.html_url ?? fallback.htmlUrl,
+      fromFallback: false,
+    };
+  } catch (err) {
+    console.warn(`[repositories.astro] GitHub API fetch failed for ${fullName}; using local fallback.`, err);
+    return fallback;
+  }
+}
+
+const repos = await Promise.all(repositories.github_repos.map((r: string) => fetchRepo(r)));
+---
+
+<Base title="Repositories" description="Open-source repositories maintained by Jishnu Rajendran.">
+  <section class="repos-intro">
+    <h1>Repositories</h1>
+  </section>
+
+  <div class="repos-carousel-wrap" id="repos-carousel-wrap">
+    <button type="button" class="repos-carousel__arrow repos-carousel__arrow--prev" aria-label="Previous repository" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6" />
+      </svg>
+    </button>
+
+    <ul class="repos-carousel" id="repos-carousel" data-reveal-stagger="0.08">
+      {
+        repos.map((repo) => (
+          <li class="repo-card" data-reveal="rise">
+            <a
+              href={repo.htmlUrl}
+              class="repo-card__link"
+              data-magnetic
+              data-magnetic-strength="0.25"
+              rel="noopener"
+              target="_blank"
+            >
+              <div class="repo-card__frame" data-repo-frame>
+                <h2 class="repo-card__name">{repo.fullName}</h2>
+                <p class="repo-card__description">
+                  {repo.description ?? "No description available."}
+                </p>
+                <p class="repo-card__meta">
+                  {repo.language && <span class="repo-card__language">{repo.language}</span>}
+                  <span class="repo-card__stars">
+                    {repo.stars !== null ? `★ ${repo.stars}` : "★ —"}
+                  </span>
+                </p>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <button type="button" class="repos-carousel__arrow repos-carousel__arrow--next" aria-label="Next repository">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m9 18 6-6-6-6" />
+      </svg>
+    </button>
+  </div>
+
+  <p class="repos-carousel__index" id="repos-carousel-index" aria-hidden="true"></p>
+
+  <script>
+    import gsap from "gsap";
+
+    const track = document.getElementById("repos-carousel");
+    const wrap = document.getElementById("repos-carousel-wrap");
+    const indexEl = document.getElementById("repos-carousel-index");
+
+    if (track && wrap) {
+      const prevBtn = wrap.querySelector<HTMLButtonElement>(".repos-carousel__arrow--prev");
+      const nextBtn = wrap.querySelector<HTMLButtonElement>(".repos-carousel__arrow--next");
+      const cards = Array.from(track.querySelectorAll<HTMLElement>(".repo-card"));
+      const frames = cards
+        .map((card) => card.querySelector<HTMLElement>("[data-repo-frame]"))
+        .filter((el): el is HTMLElement => el !== null);
+
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // Fine pointer + real hover = desktop mouse. Touch/coarse pointers get
+      // native swipe/momentum scrolling instead (no synthetic hover exists
+      // to drive panning there, and fighting native touch scroll with a
+      // programmatic scrollLeft is exactly the kind of jank Constraint-style
+      // sites like this one avoid).
+      const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+      function maxScroll() {
+        return Math.max(0, track!.scrollWidth - track!.clientWidth);
+      }
+
+      function nearestIndex() {
+        const trackRect = track!.getBoundingClientRect();
+        const center = trackRect.left + trackRect.width / 2;
+        let best = 0;
+        let bestDist = Infinity;
+        cards.forEach((card, i) => {
+          const r = card.getBoundingClientRect();
+          const d = Math.abs(r.left + r.width / 2 - center);
+          if (d < bestDist) {
+            bestDist = d;
+            best = i;
+          }
+        });
+        return best;
+      }
+
+      function centerOffsetFor(index: number) {
+        const card = cards[index];
+        if (!card) return 0;
+        const target = card.offsetLeft + card.offsetWidth / 2 - track!.clientWidth / 2;
+        return gsap.utils.clamp(0, maxScroll(), target);
+      }
+
+      function updateIndex() {
+        const i = nearestIndex();
+        if (indexEl) indexEl.textContent = `${String(i + 1).padStart(2, "0")} / ${String(cards.length).padStart(2, "0")}`;
+        if (prevBtn) prevBtn.disabled = i <= 0;
+        if (nextBtn) nextBtn.disabled = i >= cards.length - 1;
+        return i;
+      }
+
+      function goTo(index: number) {
+        const clamped = gsap.utils.clamp(0, cards.length - 1, index);
+        const target = centerOffsetFor(clamped);
+        if (reduced) {
+          track!.scrollLeft = target;
+          updateIndex();
+        } else {
+          gsap.to(track!, { scrollLeft: target, duration: 0.6, ease: "power3.out", onUpdate: updateIndex });
+        }
+      }
+
+      prevBtn?.addEventListener("click", () => goTo(nearestIndex() - 1));
+      nextBtn?.addEventListener("click", () => goTo(nearestIndex() + 1));
+
+      // Coverflow: scale/opacity/blur every card by its distance from the
+      // track's horizontal center — driven purely by scrollLeft, so it
+      // reads the same whether scrollLeft moved via native swipe, the
+      // arrows, or the hover-pan loop below.
+      let coverflowRaf = 0;
+      function applyCoverflow() {
+        const trackRect = track!.getBoundingClientRect();
+        const center = trackRect.left + trackRect.width / 2;
+        cards.forEach((card, i) => {
+          const frame = frames[i];
+          if (!frame) return;
+          const r = card.getBoundingClientRect();
+          const dist = Math.abs(r.left + r.width / 2 - center) / (trackRect.width / 2);
+          const t = gsap.utils.clamp(0, 1, dist);
+          if (reduced) {
+            frame.style.transform = "";
+            frame.style.opacity = "";
+            frame.style.filter = "";
+            return;
+          }
+          const scale = gsap.utils.interpolate(1, 0.86, t);
+          const opacity = gsap.utils.interpolate(1, 0.4, t);
+          const blur = gsap.utils.interpolate(0, 3, t);
+          frame.style.transform = `scale(${scale})`;
+          frame.style.opacity = String(opacity);
+          frame.style.filter = blur > 0.05 ? `blur(${blur}px)` : "none";
+        });
+        coverflowRaf = 0;
+      }
+
+      function queueCoverflow() {
+        if (coverflowRaf) return;
+        coverflowRaf = requestAnimationFrame(applyCoverflow);
+      }
+
+      track.addEventListener("scroll", queueCoverflow, { passive: true });
+      track.addEventListener(
+        "scrollend",
+        () => {
+          if (!fine) updateIndex();
+        },
+        { passive: true } as AddEventListenerOptions
+      );
+      window.addEventListener("resize", () => {
+        applyCoverflow();
+        updateIndex();
+      });
+
+      // Hover-pan (fine pointer only): moving the mouse across the wrap
+      // maps cursor X to a scroll target, eased toward each frame (same
+      // lerp-toward-target shape as Cursor.astro's follower) rather than
+      // jumping — "moves when I hover the mouse".
+      if (fine && !reduced) {
+        let hovering = false;
+        let targetScroll = track.scrollLeft;
+        let panRaf = 0;
+
+        function panTick() {
+          const current = track!.scrollLeft;
+          const next = current + (targetScroll - current) * 0.08;
+          track!.scrollLeft = Math.abs(next - current) < 0.05 ? targetScroll : next;
+          queueCoverflow();
+          updateIndex();
+          if (hovering || Math.abs(track!.scrollLeft - targetScroll) > 0.5) {
+            panRaf = requestAnimationFrame(panTick);
+          } else {
+            panRaf = 0;
+          }
+        }
+
+        wrap.addEventListener("pointerenter", (e) => {
+          if (e.pointerType !== "mouse") return;
+          hovering = true;
+          if (!panRaf) panRaf = requestAnimationFrame(panTick);
+        });
+
+        wrap.addEventListener("pointermove", (e) => {
+          if (e.pointerType !== "mouse" || !hovering) return;
+          const rect = wrap.getBoundingClientRect();
+          const fraction = gsap.utils.clamp(0, 1, (e.clientX - rect.left) / rect.width);
+          targetScroll = fraction * maxScroll();
+        });
+
+        wrap.addEventListener("pointerleave", (e) => {
+          if (e.pointerType !== "mouse") return;
+          hovering = false;
+          goTo(nearestIndex());
+        });
+      }
+
+      applyCoverflow();
+      updateIndex();
+    }
+  </script>
+
+  <style>
+    .repos-intro {
+      padding: var(--space-section) var(--space-gutter) var(--space-6);
+    }
+
+    .repos-carousel-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: 0 var(--space-gutter);
+    }
+
+    /* Card width as its own value — the track's side padding uses the exact
+     * same expression so the first/last cards can reach dead center. */
+    .repos-carousel {
+      --repo-card-w: min(22rem, 82vw);
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: var(--space-5);
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: var(--space-8) calc(50% - var(--repo-card-w) / 2);
+      margin: 0;
+      list-style: none;
+      /* Hide the native scrollbar — desktop pans on hover, touch swipes;
+       * neither needs a visible scrollbar as the affordance. */
+      scrollbar-width: none;
+    }
+
+    .repos-carousel::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Touch/coarse pointers get no hover-pan JS, so native snap-scroll is
+     * the whole interaction there. Desktop (hover: hover) settles to center
+     * via the JS gsap tween instead — CSS snap would fight it mid-pan. */
+    @media (hover: none) {
+      .repos-carousel {
+        scroll-snap-type: x proximity;
+      }
+
+      .repo-card {
+        scroll-snap-align: center;
+      }
+    }
+
+    .repo-card {
+      flex: 0 0 var(--repo-card-w);
+    }
+
+    .repo-card__link {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .repo-card__frame {
+      background: var(--color-surface);
+      border: var(--border-width) solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-6);
+      overflow: hidden;
+      transform-origin: center;
+      will-change: transform, opacity, filter;
+      transition:
+        border-color var(--duration-fast) var(--ease-out-expo),
+        transform var(--duration-instant) var(--ease-linear),
+        opacity var(--duration-instant) var(--ease-linear),
+        filter var(--duration-instant) var(--ease-linear);
+    }
+
+    .repo-card__link:hover .repo-card__frame {
+      border-color: var(--color-border-strong);
+    }
+
+    .repos-carousel__index {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: var(--fs-caption);
+      letter-spacing: var(--ls-wide);
+      color: var(--color-muted);
+      margin: 0 0 var(--space-9);
+    }
+
+    .repos-carousel__arrow {
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      border: var(--border-width) solid var(--color-border-strong);
+      border-radius: var(--radius-pill);
+      background: var(--color-bg);
+      color: var(--color-fg);
+      cursor: pointer;
+      transition:
+        border-color var(--duration-fast) var(--ease-out-expo),
+        opacity var(--duration-fast) var(--ease-out-expo),
+        transform var(--duration-fast) var(--ease-out-expo);
+    }
+
+    .repos-carousel__arrow svg {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+
+    .repos-carousel__arrow:hover:not(:disabled) {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .repos-carousel__arrow:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    @media (max-width: 640px) {
+      .repos-carousel__arrow {
+        display: none;
+      }
+    }
+
+    .repo-card__name {
+      font-family: var(--font-mono);
+      font-size: var(--fs-body-lg);
+      margin-bottom: var(--space-2);
+      word-break: break-word;
+    }
+
+    .repo-card__description {
+      color: var(--color-muted);
+      font-size: var(--fs-body-sm);
+      line-height: var(--lh-relaxed);
+      margin-bottom: var(--space-3);
+      display: -webkit-box;
+      -webkit-line-clamp: 5;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .repo-card__meta {
+      display: flex;
+      gap: var(--space-4);
+      font-size: var(--fs-caption);
+      text-transform: uppercase;
+      letter-spacing: var(--ls-wide);
+      color: var(--color-muted);
+    }
+  </style>
+</Base>

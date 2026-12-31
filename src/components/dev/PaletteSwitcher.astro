@@ -1,0 +1,102 @@
+---
+const THEMES = [
+  { id: "current", label: "Obsidian" },
+  { id: "raw-clay", label: "Raw Clay" },
+  { id: "vibrant", label: "Vibrant" },
+  { id: "classic", label: "Classic" },
+] as const;
+---
+
+<div class="palette-switcher" role="group" aria-label="Preview color palette">
+  {
+    THEMES.map((t) => (
+      <button type="button" data-theme-option={t.id}>
+        {t.label}
+      </button>
+    ))
+  }
+</div>
+
+<style>
+  .palette-switcher {
+    position: fixed;
+    left: var(--space-5);
+    bottom: var(--space-5);
+    z-index: var(--z-toast);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    background: var(--cream-80);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-2);
+  }
+
+  .palette-switcher button {
+    padding: var(--space-2) var(--space-4);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-fg);
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-wide);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out-expo),
+      border-color var(--duration-fast) var(--ease-out-expo);
+  }
+
+  .palette-switcher button:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .palette-switcher button[aria-pressed="true"] {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--color-on-accent);
+  }
+
+  .palette-switcher button[aria-pressed="true"]::before {
+    display: none;
+  }
+
+  @media print {
+    .palette-switcher {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const STORAGE_KEY = "cryostat-theme-preview";
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-theme-option]");
+
+  function applyTheme(id: string) {
+    if (id === "current") {
+      delete document.documentElement.dataset.theme;
+    } else {
+      document.documentElement.dataset.theme = id;
+    }
+    localStorage.setItem(STORAGE_KEY, id);
+    // Hero WebGL reads color tokens once at scene creation (scene.ts) — this
+    // tells it to re-read them so the canvas repaints in the new palette too.
+    document.dispatchEvent(new CustomEvent("cryostat:theme-change"));
+    buttons.forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.themeOption === id));
+    });
+  }
+
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => applyTheme(btn.dataset.themeOption!));
+  });
+
+  applyTheme(localStorage.getItem(STORAGE_KEY) ?? "current");
+</script>

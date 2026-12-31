@@ -1,0 +1,38 @@
+---
+/**
+ * Inline SVG turbulence grain. Fixed, pointer-events: none, ~0.03 opacity
+ * (opacity is applied via .grain-overlay in base.css so it stays token-
+ * adjacent and easy to audit). Hidden in print via base.css.
+ */
+---
+
+<svg class="grain-overlay" id="grain-overlay" aria-hidden="true" focusable="false" width="100%" height="100%">
+  <filter id="grain-turbulence">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
+    <feColorMatrix type="saturate" values="0" />
+  </filter>
+  <rect width="100%" height="100%" filter="url(#grain-turbulence)"></rect>
+</svg>
+
+<script>
+  // Subtle scroll-linked dimming: full grain at page top, ~50% by the time
+  // the user has scrolled one viewport. onScrollProgress self-gates under
+  // prefers-reduced-motion (invokes callback once with 1, i.e. dimmest —
+  // consistent with "everything in end state" elsewhere) so no branching
+  // needed here. Nothing animates between writes; opacity is the only
+  // property touched.
+  import { onScrollProgress } from "../scripts/motion/reveal";
+
+  const grain = document.getElementById("grain-overlay");
+  if (grain) {
+    const BASE = 0.03;
+    const DIMMED = 0.015;
+    onScrollProgress(
+      document.body,
+      (p) => {
+        grain.style.opacity = (BASE + (DIMMED - BASE) * p).toFixed(4);
+      },
+      { start: "top top", end: "+=100%" }
+    );
+  }
+</script>

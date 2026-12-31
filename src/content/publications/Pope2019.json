@@ -1,0 +1,22 @@
+{
+  "title": "Coherent trapping in small quantum networks",
+  "authors": [
+    "Pope, T J",
+    "Rajendran, Jishnu",
+    "Ridolfo, A",
+    "Paladino, E",
+    "Pellegrino, F M D",
+    "Falci, G"
+  ],
+  "venue": "Journal of Statistical Mechanics: Theory and Experiment",
+  "year": 2019,
+  "month": "dec",
+  "volume": "2019",
+  "number": "12",
+  "pages": "124024",
+  "doi": "10.1088/1742-5468/ab54b7",
+  "abstract": "We consider a three-node fully connected network (Delta network) showing that a coherent population trapping phenomenon occurs, generalizing results for the Lambda network known to support a dark state. Transport in such structures provides signatures of detrapping, which can be triggered by external controls. In the presence of an environment it turns out to be sensitive to its Markovianity. Adiabatic modulation of the system's parameters may yield coherent population transfer, analogous to the stimulated Raman adiabatic passage phenomenon. Robustness of this protocol against non-adiabatic transitions is studied. Coherent nanostructures where these phenomena are relevant for quantum transport and quantum protocols are suggested.",
+  "abbr": "IOP",
+  "selected": false,
+  "citeKey": "Pope2019"
+}
